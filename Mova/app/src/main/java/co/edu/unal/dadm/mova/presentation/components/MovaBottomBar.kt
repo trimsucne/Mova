@@ -23,7 +23,7 @@ fun MovaBottomBar(
 
     NavigationBar(
         modifier = modifier,
-        containerColor = Color.White,
+        containerColor = MaterialTheme.colorScheme.surface,
         tonalElevation = 8.dp
     ) {
         items.forEach { item ->
@@ -52,12 +52,10 @@ fun MovaBottomBar(
                     selectedIconColor = MovaColor.PrimaryOrange,
                     selectedTextColor = MovaColor.PrimaryOrange,
                     indicatorColor = MovaColor.PrimaryOrangeLight,
-                    unselectedIconColor = MovaColor.TextSecondary,
-                    unselectedTextColor = MovaColor.TextSecondary
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             )
         }
     }
 }
-
-

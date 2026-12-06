@@ -68,14 +68,14 @@ fun NotificationsScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text("Notifications 🔔", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = MovaColor.TextBlack)
+                    Text("Notifications 🔔", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = MaterialTheme.colorScheme.onBackground)
                 },
                 actions = {
                     TextButton(onClick = onMarkAllAsRead) {
                         Text("Mark all read", color = MovaColor.PrimaryOrange, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MovaColor.BackgroundWhite)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         },
         bottomBar = {
@@ -84,7 +84,7 @@ fun NotificationsScreen(
                 onNavigate = onNavigateTab
             )
         },
-        containerColor = MovaColor.BackgroundWhite,
+        containerColor = MaterialTheme.colorScheme.background,
         modifier = modifier.fillMaxSize()
     ) { innerPadding ->
         Column(
@@ -109,7 +109,7 @@ fun NotificationsScreen(
                 ) {
                     Text(
                         text = "No notifications in this tab.",
-                        color = MovaColor.TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 14.sp
                     )
                 }
@@ -142,7 +142,7 @@ private fun NotificationCard(
         NotificationType.HYDRATION_REMINDER -> Triple(MovaIcons.WaterDrop, MovaColor.HydrationBlueLight, MovaColor.HydrationBlue)
         NotificationType.WORKOUT_COMPLETE -> Triple(MovaIcons.Dumbbell, MovaColor.PrimaryOrangeLight, MovaColor.PrimaryOrange)
         NotificationType.NUTRITION_UPGRADE -> Triple(MovaIcons.Flame, MovaColor.CalorieLight, MovaColor.CalorieRed)
-        NotificationType.FITNESS_DATA_READY -> Triple(MovaIcons.Info, MovaColor.CardBorder, MovaColor.TextBlack)
+        NotificationType.FITNESS_DATA_READY -> Triple(MovaIcons.Info, MovaColor.CardBorder, MaterialTheme.colorScheme.onSurface)
     }
 
     Card(
@@ -151,7 +151,7 @@ private fun NotificationCard(
             .clip(RoundedCornerShape(16.dp))
             .clickable { onClick() },
         colors = CardDefaults.cardColors(
-            containerColor = if (!notification.isRead) MovaColor.PrimaryOrangeLight.copy(alpha = 0.3f) else MovaColor.CardLightGray
+            containerColor = if (!notification.isRead) MovaColor.PrimaryOrangeLight.copy(alpha = 0.3f) else MaterialTheme.colorScheme.surfaceVariant
         )
     ) {
         Row(
@@ -189,7 +189,7 @@ private fun NotificationCard(
                         text = notification.title,
                         fontWeight = if (!notification.isRead) FontWeight.Bold else FontWeight.SemiBold,
                         fontSize = 15.sp,
-                        color = MovaColor.TextBlack,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f)
                     )
                     if (!notification.isRead) {
@@ -205,10 +205,9 @@ private fun NotificationCard(
                 Text(
                     text = notification.description,
                     fontSize = 13.sp,
-                    color = MovaColor.TextDarkGray
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
     }
 }
-

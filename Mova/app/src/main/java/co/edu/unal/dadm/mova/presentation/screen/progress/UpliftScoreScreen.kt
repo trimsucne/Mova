@@ -52,9 +52,9 @@ fun UpliftScoreScreen(
         topBar = {
             CenterAlignedTopAppBar(
                 title = {
-                    Text("Uplift Score 🌟", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = MovaColor.TextBlack)
+                    Text("Uplift Score 🌟", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = MaterialTheme.colorScheme.onBackground)
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MovaColor.BackgroundWhite)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background)
             )
         },
         bottomBar = {
@@ -63,7 +63,7 @@ fun UpliftScoreScreen(
                 onNavigate = onNavigateTab
             )
         },
-        containerColor = MovaColor.BackgroundWhite,
+        containerColor = MaterialTheme.colorScheme.background,
         modifier = modifier.fillMaxSize()
     ) { innerPadding ->
         Column(
@@ -79,7 +79,7 @@ fun UpliftScoreScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(20.dp)),
-                colors = CardDefaults.cardColors(containerColor = MovaColor.CardLightGray)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
             ) {
                 Column(
                     modifier = Modifier
@@ -109,13 +109,13 @@ fun UpliftScoreScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(20.dp)),
-                colors = CardDefaults.cardColors(containerColor = MovaColor.CardLightGray)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text("Performance Indicators", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MovaColor.TextBlack)
+                    Text("Performance Indicators", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
 
                     ScoreIndicatorRow(label = "Strength 💪", score = uiState.strength, color = MovaColor.PrimaryOrange)
                     ScoreIndicatorRow(label = "Agility ⚡", score = uiState.agility, color = MovaColor.HydrationBlue)
@@ -127,7 +127,7 @@ fun UpliftScoreScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(20.dp)),
-                colors = CardDefaults.cardColors(containerColor = MovaColor.CardLightGray)
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -138,8 +138,8 @@ fun UpliftScoreScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Weekly Score Trend", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MovaColor.TextBlack)
-                        Text("Mon - Sun", fontSize = 12.sp, color = MovaColor.TextSecondary)
+                        Text("Weekly Score Trend", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
+                        Text("Mon - Sun", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
 
                     BarChartWeekly(weeklyData = uiState.weeklyProgress)
@@ -200,7 +200,7 @@ private fun ScoreIndicatorRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(label, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = MovaColor.TextBlack)
+            Text(label, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)
             Text("$score%", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = color)
         }
         LinearProgressIndicator(
@@ -210,8 +210,7 @@ private fun ScoreIndicatorRow(
                 .height(8.dp)
                 .clip(RoundedCornerShape(4.dp)),
             color = color,
-            trackColor = MovaColor.CardBorder
+            trackColor = MaterialTheme.colorScheme.surface
         )
     }
 }
-
