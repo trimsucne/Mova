@@ -4,6 +4,7 @@ pluginManagement {
             content {
                 includeGroupByRegex("com\\.android.*")
                 includeGroupByRegex("com\\.google.*")
+                excludeGroupByRegex("com\\.google\\.devtools.*")
                 includeGroupByRegex("androidx.*")
             }
         }
