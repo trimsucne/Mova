@@ -1,3 +1,4 @@
 package co.edu.unal.dadm.mova.domain.model
 
-// TODO: Modelo de dominio ChatState (data class / enum, Kotlin puro)
+/** Pestañas del historial (§7.3): IA = ACTIVE, Archivados = ARCHIVED, Eliminados = DELETED. */
+enum class ChatState { ACTIVE, ARCHIVED, DELETED }
