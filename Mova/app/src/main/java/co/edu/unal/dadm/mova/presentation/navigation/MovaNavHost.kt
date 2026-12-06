@@ -2,11 +2,13 @@ package co.edu.unal.dadm.mova.presentation.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import co.edu.unal.dadm.mova.core.di.CoachContainer
 import co.edu.unal.dadm.mova.core.di.NutritionContainer
 import co.edu.unal.dadm.mova.data.preferences.UserPreferencesImpl
 import co.edu.unal.dadm.mova.data.repository.ProfileRepositoryImpl
@@ -36,6 +38,7 @@ import co.edu.unal.dadm.mova.presentation.screen.progress.UpliftScoreScreenRoute
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 @Composable
@@ -45,6 +48,14 @@ fun MovaNavHost(authRepository: AuthRepository, assessmentRepository: Assessment
     val profileRepository = ProfileRepositoryImpl(context)
     val preferencesRepository = UserPreferencesImpl(context)
     val nutritionContainer = remember { NutritionContainer.get(context) }
+    val scope = rememberCoroutineScope()
+    // La intro del coach se muestra solo hasta que el usuario pulsa «Empezar» (spec coach §3).
+    val openCoach: () -> Unit = {
+        scope.launch {
+            val seen = CoachContainer.preferences.introSeen.first()
+            navController.navigate(if (seen) CoachRoutes.chat() else CoachRoutes.Intro)
+        }
+    }
     // Con sesión abierta se entra directo a Home; si no, a Welcome.
     val startDestination = remember { if (FirebaseAuth.getInstance().currentUser != null) Routes.Main else Routes.Welcome }
     val onNavigateTab: (String) -> Unit = { tab -> navController.navigateToTab(tab) }
@@ -123,7 +134,8 @@ fun MovaNavHost(authRepository: AuthRepository, assessmentRepository: Assessment
                 onNavigateToWorkouts = {
                     navController.navigate(FitnessRoutes.workoutCategory(WorkoutCategory.STRENGTH.id))
                 },
-                onNavigateToActivities = { navController.navigate(FitnessRoutes.ActivityStatus) }
+                onNavigateToActivities = { navController.navigate(FitnessRoutes.ActivityStatus) },
+                onNavigateToCoach = openCoach
             )
         }
         composable(Routes.Notifications) {
@@ -210,6 +222,7 @@ fun MovaNavHost(authRepository: AuthRepository, assessmentRepository: Assessment
         }
         nutritionGraph(navController, nutritionContainer)
         searchGraph(navController)
+        coachGraph(navController)
     }
 }
 

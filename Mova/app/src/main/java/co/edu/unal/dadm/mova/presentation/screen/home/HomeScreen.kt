@@ -32,7 +32,8 @@ fun HomeScreenRoute(
     onNavigateToMeals: () -> Unit = {},
     onNavigateToWorkout: (String) -> Unit = {},
     onNavigateToWorkouts: () -> Unit = {},
-    onNavigateToActivities: () -> Unit = {}
+    onNavigateToActivities: () -> Unit = {},
+    onNavigateToCoach: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val viewModel: HomeViewModel = viewModel(
@@ -58,7 +59,7 @@ fun HomeScreenRoute(
         onExploreWorkoutsClick = onNavigateToWorkouts,
         onActivitiesClick = onNavigateToActivities,
         onSeeAllMealsClick = onNavigateToMeals,
-        onAskCoachClick = {},
+        onAskCoachClick = onNavigateToCoach,
         onNavigateTab = onNavigateToTab,
         modifier = modifier
     )
