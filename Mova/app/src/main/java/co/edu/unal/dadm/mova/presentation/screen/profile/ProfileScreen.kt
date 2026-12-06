@@ -25,6 +25,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -47,6 +48,7 @@ import co.edu.unal.dadm.mova.domain.model.UserProfile
 import co.edu.unal.dadm.mova.domain.repository.ProfileRepository
 import co.edu.unal.dadm.mova.presentation.charts.BarChartWeekly
 import co.edu.unal.dadm.mova.presentation.components.ImagePlaceholder
+import co.edu.unal.dadm.mova.presentation.components.MovaBottomBar
 import co.edu.unal.dadm.mova.presentation.theme.MovaField
 import co.edu.unal.dadm.mova.presentation.theme.MovaInk
 import co.edu.unal.dadm.mova.presentation.theme.MovaMuted
@@ -61,96 +63,91 @@ fun ProfileScreen(
     onSettings: () -> Unit,
     onAvatarPicker: () -> Unit,
     onSignOut: () -> Unit,
+    onNavigateTab: (String) -> Unit = {},
     onPremiumFeature: (PremiumFeature) -> Unit = {}
 ) {
     val context = LocalContext.current
     val preferencesRepository = remember(context) { UserPreferencesImpl(context) }
     val profileViewModel: ProfileViewModel = viewModel(
-        factory = ProfileViewModelFactory(repository, preferencesRepository, userId)
+        factory = ProfileViewModelFactory(repository, preferencesRepository, null, userId)
     )
     val state by profileViewModel.state.collectAsStateWithLifecycle()
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = 80.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            ProfileHero(
-                profile = state.profile,
-                avatarPath = state.avatarPath,
-                onSettings = onSettings,
-                onAvatar = onAvatarPicker
+    Scaffold(
+        bottomBar = {
+            MovaBottomBar(
+                currentRoute = "profile",
+                onNavigate = onNavigateTab
             )
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                if (state.loading) {
-                    CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
-                }
-
-                state.error?.let {
-                    Text(it, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
-                }
-
-                // Uplift Score Card
-                UpliftScoreCard(score = state.profile?.upliftScore ?: 95)
-
-                // 3 Stat Cards Row
-                StatsRow(profile = state.profile)
-
-                if (state.profile?.isPremium != true) {
-                    TextButton(
-                        onClick = { onPremiumFeature(PremiumFeature.ADAPTIVE_RECOMMENDATIONS) },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Unlock Premium", color = MovaOrange, fontWeight = FontWeight.Bold)
-                    }
-                }
-
-                Button(
-                    onClick = onSignOut,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.secondary,
-                        contentColor = MaterialTheme.colorScheme.onSecondary
-                    ),
-                    shape = RoundedCornerShape(16.dp)
-                ) {
-                    Text("Sign Out", fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                }
-            }
-        }
-
-        // Bottom Orange Action Indicator
+        },
+        containerColor = MaterialTheme.colorScheme.background
+    ) { innerPadding ->
         Box(
             modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 12.dp)
-                .size(56.dp)
-                .clip(CircleShape)
-                .background(MovaOrange)
-                .border(4.dp, Color.White, CircleShape),
-            contentAlignment = Alignment.Center
+                .fillMaxSize()
+                .padding(innerPadding)
         ) {
-            Box(
+            Column(
                 modifier = Modifier
-                    .size(24.dp)
-                    .clip(CircleShape)
-                    .background(MovaOrange)
-            )
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                ProfileHero(
+                    profile = state.profile,
+                    avatarPath = state.avatarPath,
+                    onSettings = onSettings,
+                    onAvatar = onAvatarPicker
+                )
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    if (state.loading) {
+                        CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+                    }
+
+                    state.error?.let {
+                        Text(it, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
+                    }
+
+                    // Uplift Score Card
+                    UpliftScoreCard(
+                        score = state.profile?.upliftScore ?: 95,
+                        weeklyScores = state.weeklyScores
+                    )
+
+                    // 3 Stat Cards Row
+                    StatsRow(profile = state.profile)
+
+                    if (state.profile?.isPremium != true) {
+                        TextButton(
+                            onClick = { onPremiumFeature(PremiumFeature.ADAPTIVE_RECOMMENDATIONS) },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Unlock Premium", color = MovaOrange, fontWeight = FontWeight.Bold)
+                        }
+                    }
+
+                    Button(
+                        onClick = onSignOut,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.secondary,
+                            contentColor = MaterialTheme.colorScheme.onSecondary
+                        ),
+                        shape = RoundedCornerShape(16.dp)
+                    ) {
+                        Text("Sign Out", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
         }
     }
 }
@@ -270,7 +267,7 @@ private fun ProfileHero(
 }
 
 @Composable
-private fun UpliftScoreCard(score: Int) {
+private fun UpliftScoreCard(score: Int, weeklyScores: List<Int> = listOf(75, 95, 84, 70, 77, 88, 75)) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -311,9 +308,10 @@ private fun UpliftScoreCard(score: Int) {
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // Weekly Bar Chart
+        // Weekly Bar Chart with real score data
         BarChartWeekly(
             score = score,
+            weeklyScores = weeklyScores,
             selectedDayIndex = 1
         )
     }

@@ -17,6 +17,7 @@ import co.edu.unal.dadm.mova.presentation.screen.auth.ResetSentScreen
 import co.edu.unal.dadm.mova.presentation.screen.auth.SignInScreen
 import co.edu.unal.dadm.mova.presentation.screen.auth.SignUpScreen
 import co.edu.unal.dadm.mova.presentation.screen.auth.WelcomeScreen
+import co.edu.unal.dadm.mova.presentation.screen.home.HomeScreenRoute
 import co.edu.unal.dadm.mova.presentation.screen.onboarding.AssessmentScreen
 import co.edu.unal.dadm.mova.presentation.screen.onboarding.AvatarStep
 import co.edu.unal.dadm.mova.presentation.screen.onboarding.IntroPagerScreen
@@ -102,18 +103,19 @@ fun MovaNavHost(authRepository: AuthRepository, assessmentRepository: Assessment
         }
         composable(Routes.Main) {
             val userId = authRepository.currentUser.value?.id ?: "demo_user_id"
-            ProfileScreen(
-                repository = profileRepository,
+            HomeScreenRoute(
                 userId = userId,
-                onSettings = { navController.navigate(Routes.Settings) },
-                onAvatarPicker = { navController.navigate(Routes.AvatarPicker) },
-                onSignOut = {
-                    authRepository.signOut()
-                    navController.navigate(Routes.Welcome) {
-                        popUpTo(Routes.Main) { inclusive = true }
+                onNavigateToNotifications = { navController.navigate(Routes.SettingsNotifications) },
+                onNavigateToSearch = { },
+                onNavigateToScore = { },
+                onNavigateToProfile = { navController.navigate(Routes.Profile) },
+                onNavigateToTab = { route ->
+                    if (route == "profile") {
+                        navController.navigate(Routes.Profile)
+                    } else if (route == "notifications") {
+                        navController.navigate(Routes.SettingsNotifications)
                     }
-                },
-                onPremiumFeature = { navController.navigate(Routes.Premium) }
+                }
             )
         }
         composable(Routes.Profile) {
@@ -127,6 +129,13 @@ fun MovaNavHost(authRepository: AuthRepository, assessmentRepository: Assessment
                     authRepository.signOut()
                     navController.navigate(Routes.Welcome) {
                         popUpTo(Routes.Welcome) { inclusive = true }
+                    }
+                },
+                onNavigateTab = { route ->
+                    if (route == "home") {
+                        navController.navigate(Routes.Main)
+                    } else if (route == "notifications") {
+                        navController.navigate(Routes.SettingsNotifications)
                     }
                 },
                 onPremiumFeature = { navController.navigate(Routes.Premium) }
@@ -181,7 +190,7 @@ fun MovaNavHost(authRepository: AuthRepository, assessmentRepository: Assessment
             LinkedDevicesScreen(onBack = { navController.popBackStack() })
         }
         composable(Routes.SettingsMainSecurity) {
-            MainSecurityScreen(onBack = { navController.popBackStack() })
+            MainSecurityScreen(repository = authRepository, onBack = { navController.popBackStack() })
         }
         composable(Routes.Premium) {
             PremiumScreen(
