@@ -114,6 +114,32 @@ class SendMessageUseCaseTest {
     }
 
     @Test
+    fun `una respuesta solo con gimnasios se guarda con el texto de respaldo`() = runTest {
+        val gyms = listOf(Gym("g1", "Bodytech", "Calle 1", 0.0, 0.0))
+        val send = useCase(ScriptedCoachRepository(listOf(CoachEvent.GymSuggestion(gyms), CoachEvent.Done)))
+        val chat = send.startChat("Gimnasios cerca")
+
+        send(chat.id, "Gimnasios cerca").toList()
+
+        val reply = chats.messages.value.last()
+        assertEquals(MessageRole.ASSISTANT, reply.role)
+        assertEquals(SendMessageUseCase.GYMS_FALLBACK_TEXT, reply.text)
+        assertEquals(listOf("g1"), reply.gymIds)
+    }
+
+    @Test
+    fun `un mensaje en blanco ya guardado nunca llega al historial del modelo`() = runTest {
+        val coach = ScriptedCoachRepository(listOf(CoachEvent.TextDelta("ok"), CoachEvent.Done))
+        val send = useCase(coach)
+        val chat = send.startChat("Hola")
+        chats.addMessage(ChatMessage("blank", chat.id, MessageRole.ASSISTANT, "", createdAt = Instant.ofEpochSecond(++tick)))
+
+        send(chat.id, "nuevo").toList()
+
+        assertTrue(coach.lastHistory.none { it.text.isBlank() })
+    }
+
+    @Test
     fun `el titulo se trunca a 40 caracteres con puntos suspensivos`() {
         assertEquals("Corto", SendMessageUseCase.titleFrom("  Corto  "))
         val long = "a".repeat(50)

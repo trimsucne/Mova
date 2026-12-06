@@ -53,7 +53,7 @@ fun MovaNavHost(authRepository: AuthRepository, assessmentRepository: Assessment
     val openCoach: () -> Unit = {
         scope.launch {
             val seen = CoachContainer.preferences.introSeen.first()
-            navController.navigate(if (seen) CoachRoutes.chat() else CoachRoutes.Intro)
+            navController.navigate(if (seen) CoachRoutes.chat() else CoachRoutes.Intro) { launchSingleTop = true }
         }
     }
     // Con sesión abierta se entra directo a Home; si no, a Welcome.

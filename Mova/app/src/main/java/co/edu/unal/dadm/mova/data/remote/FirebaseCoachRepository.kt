@@ -16,6 +16,7 @@ import com.google.firebase.ai.type.FunctionResponsePart
 import com.google.firebase.ai.type.GenerativeBackend
 import com.google.firebase.ai.type.PromptBlockedException
 import com.google.firebase.ai.type.QuotaExceededException
+import com.google.firebase.ai.type.RequestTimeoutException
 import com.google.firebase.ai.type.ResponseStoppedException
 import com.google.firebase.ai.type.Schema
 import com.google.firebase.ai.type.Tool
@@ -49,8 +50,12 @@ class FirebaseCoachRepository(
         }
 
         val calls = mutableListOf<FunctionCallPart>()
+        var emittedText = false
         chat.sendMessageStream(prompt).collect { response ->
-            response.text?.takeIf { it.isNotEmpty() }?.let { emit(CoachEvent.TextDelta(it)) }
+            response.text?.takeIf { it.isNotEmpty() }?.let {
+                emittedText = true
+                emit(CoachEvent.TextDelta(it))
+            }
             calls += response.functionCalls
         }
 
@@ -70,8 +75,15 @@ class FirebaseCoachRepository(
                 })
             }
             val functionResponse = content(role = "function") { part(FunctionResponsePart(CoachConfig.FIND_GYMS, payload)) }
+            var separated = !emittedText
             chat.sendMessageStream(functionResponse).collect { response ->
-                response.text?.takeIf { it.isNotEmpty() }?.let { emit(CoachEvent.TextDelta(it)) }
+                response.text?.takeIf { it.isNotEmpty() }?.let {
+                    if (!separated) {
+                        emit(CoachEvent.TextDelta("\n\n"))
+                        separated = true
+                    }
+                    emit(CoachEvent.TextDelta(it))
+                }
             }
         }
         emit(CoachEvent.Done)
@@ -104,6 +116,6 @@ class FirebaseCoachRepository(
 internal fun Throwable.toErrorKind(): CoachErrorKind = when {
     this is PromptBlockedException || this is ResponseStoppedException -> CoachErrorKind.BLOCKED
     this is QuotaExceededException -> CoachErrorKind.QUOTA
-    this is IOException || cause is IOException -> CoachErrorKind.NETWORK
+    this is RequestTimeoutException || generateSequence(this) { it.cause }.any { it is IOException } -> CoachErrorKind.NETWORK
     else -> CoachErrorKind.UNKNOWN
 }

@@ -37,7 +37,7 @@ class SendMessageUseCase(
 
         // Se pide el doble porque el mensaje actual y los fallidos se descartan antes de recortar a 20.
         val history = chatRepository.recentMessages(chatId, HISTORY_LIMIT * 2)
-            .filter { it.id != userMessageId && it.status == MessageStatus.SENT }
+            .filter { it.id != userMessageId && it.status == MessageStatus.SENT && it.text.isNotBlank() }
             .takeLast(HISTORY_LIMIT)
 
         val reply = StringBuilder()
@@ -61,8 +61,9 @@ class SendMessageUseCase(
         if (failed) {
             chatRepository.setMessageStatus(userMessageId, MessageStatus.FAILED)
         } else {
+            val replyText = reply.toString().trim().ifBlank { GYMS_FALLBACK_TEXT }
             chatRepository.addMessage(
-                ChatMessage(newId(), chatId, MessageRole.ASSISTANT, reply.toString().trim(), gymIds = gymIds, createdAt = clock())
+                ChatMessage(newId(), chatId, MessageRole.ASSISTANT, replyText, gymIds = gymIds, createdAt = clock())
             )
         }
     }
@@ -70,6 +71,7 @@ class SendMessageUseCase(
     companion object {
         const val HISTORY_LIMIT = 20
         const val TITLE_LENGTH = 40
+        const val GYMS_FALLBACK_TEXT = "Estos gimnasios están cerca de ti."
 
         fun titleFrom(text: String): String {
             val clean = text.trim()

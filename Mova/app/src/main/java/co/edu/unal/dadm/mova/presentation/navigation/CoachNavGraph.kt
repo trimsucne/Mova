@@ -14,7 +14,10 @@ fun NavGraphBuilder.coachGraph(navController: NavHostController) {
     composable(CoachRoutes.Intro) {
         CoachIntroRoute(
             onStart = {
-                navController.navigate(CoachRoutes.chat()) { popUpTo(CoachRoutes.Intro) { inclusive = true } }
+                navController.navigate(CoachRoutes.chat()) {
+                    launchSingleTop = true
+                    popUpTo(CoachRoutes.Intro) { inclusive = true }
+                }
             },
             onBack = { navController.popBackStack() }
         )
@@ -26,7 +29,7 @@ fun NavGraphBuilder.coachGraph(navController: NavHostController) {
         ChatRoute(
             chatId = entry.arguments?.getString("chatId"),
             onBack = { navController.popBackStack() },
-            onOpenHistory = { navController.navigate(CoachRoutes.History) },
+            onOpenHistory = { navController.navigate(CoachRoutes.History) { launchSingleTop = true } },
             onGymClick = { gymId -> navController.navigate(FitnessRoutes.directions(gymId)) }
         )
     }
