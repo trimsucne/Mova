@@ -2,15 +2,19 @@ package co.edu.unal.dadm.mova.presentation.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import co.edu.unal.dadm.mova.core.di.NutritionContainer
 import co.edu.unal.dadm.mova.data.preferences.UserPreferencesImpl
 import co.edu.unal.dadm.mova.data.repository.ProfileRepositoryImpl
 import co.edu.unal.dadm.mova.domain.repository.AssessmentRepository
 import co.edu.unal.dadm.mova.domain.repository.AuthRepository
+import co.edu.unal.dadm.mova.domain.repository.UserPreferences
 import co.edu.unal.dadm.mova.presentation.screen.auth.ResetMethodScreen
 import co.edu.unal.dadm.mova.presentation.screen.auth.ResetPasswordScreen
 import co.edu.unal.dadm.mova.presentation.screen.auth.ResetSentScreen
@@ -18,6 +22,7 @@ import co.edu.unal.dadm.mova.presentation.screen.auth.SignInScreen
 import co.edu.unal.dadm.mova.presentation.screen.auth.SignUpScreen
 import co.edu.unal.dadm.mova.presentation.screen.auth.WelcomeScreen
 import co.edu.unal.dadm.mova.presentation.screen.home.HomeScreenRoute
+import co.edu.unal.dadm.mova.presentation.screen.home.NotificationsScreenRoute
 import co.edu.unal.dadm.mova.presentation.screen.onboarding.AssessmentScreen
 import co.edu.unal.dadm.mova.presentation.screen.onboarding.AvatarStep
 import co.edu.unal.dadm.mova.presentation.screen.onboarding.IntroPagerScreen
@@ -29,6 +34,7 @@ import co.edu.unal.dadm.mova.presentation.screen.profile.NotificationSettingsScr
 import co.edu.unal.dadm.mova.presentation.screen.profile.PersonalInfoScreen
 import co.edu.unal.dadm.mova.presentation.screen.profile.PremiumScreen
 import co.edu.unal.dadm.mova.presentation.screen.profile.ProfileScreen
+import co.edu.unal.dadm.mova.presentation.screen.progress.UpliftScoreScreenRoute
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -37,10 +43,20 @@ import kotlinx.coroutines.launch
 fun MovaNavHost(authRepository: AuthRepository, assessmentRepository: AssessmentRepository) {
     val navController = rememberNavController()
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val profileRepository = ProfileRepositoryImpl(context)
-    val preferencesRepository = UserPreferencesImpl(context)
+    val preferencesRepository = remember(context) { UserPreferencesImpl(context) }
+    val nutritionContainer = remember(context) { NutritionContainer.get(context) }
     val currentUser by authRepository.currentUser.collectAsStateWithLifecycle()
-    val startDestination = if (currentUser != null) Routes.Main else Routes.Welcome
+    val preferences by preferencesRepository.preferences.collectAsStateWithLifecycle(
+        initialValue = UserPreferences()
+    )
+
+    val startDestination = when {
+        currentUser == null -> Routes.Welcome
+        !preferences.onboardingCompleted -> Routes.Onboarding
+        else -> Routes.Main
+    }
 
     NavHost(navController = navController, startDestination = startDestination) {
         composable(Routes.Welcome) {
@@ -55,7 +71,10 @@ fun MovaNavHost(authRepository: AuthRepository, assessmentRepository: Assessment
                 onBack = { navController.popBackStack() },
                 onSignUp = { navController.navigate(Routes.SignUp) },
                 onForgotPassword = { navController.navigate(Routes.ResetMethod) },
-                onAuthenticated = { navController.navigate(Routes.Onboarding) { popUpTo(Routes.SignIn) { inclusive = true } } }
+                onAuthenticated = {
+                    val dest = if (preferences.onboardingCompleted) Routes.Main else Routes.Onboarding
+                    navController.navigate(dest) { popUpTo(Routes.SignIn) { inclusive = true } }
+                }
             )
         }
         composable(Routes.ResetMethod) {
@@ -70,7 +89,9 @@ fun MovaNavHost(authRepository: AuthRepository, assessmentRepository: Assessment
                 repository = authRepository,
                 onBack = { navController.popBackStack() },
                 onSignIn = { navController.navigate(Routes.SignIn) },
-                onAuthenticated = { navController.navigate(Routes.Onboarding) { popUpTo(Routes.SignUp) { inclusive = true } } }
+                onAuthenticated = {
+                    navController.navigate(Routes.Onboarding) { popUpTo(Routes.SignUp) { inclusive = true } }
+                }
             )
         }
         composable(Routes.ResetPassword) {
@@ -95,8 +116,11 @@ fun MovaNavHost(authRepository: AuthRepository, assessmentRepository: Assessment
                 authRepository = authRepository,
                 assessmentRepository = assessmentRepository,
                 onComplete = {
-                    navController.navigate(Routes.Profile) {
-                        popUpTo(Routes.Assessment) { inclusive = true }
+                    scope.launch {
+                        preferencesRepository.setOnboardingCompleted(true)
+                    }
+                    navController.navigate(Routes.Main) {
+                        popUpTo(Routes.Welcome) { inclusive = true }
                     }
                 }
             )
@@ -105,15 +129,46 @@ fun MovaNavHost(authRepository: AuthRepository, assessmentRepository: Assessment
             val userId = authRepository.currentUser.value?.id ?: "demo_user_id"
             HomeScreenRoute(
                 userId = userId,
-                onNavigateToNotifications = { navController.navigate(Routes.SettingsNotifications) },
-                onNavigateToSearch = { },
-                onNavigateToScore = { },
+                onNavigateToNotifications = { navController.navigate(Routes.Notifications) },
+                onNavigateToSearch = { query -> navController.navigate(Routes.search(query)) },
+                onNavigateToScore = { navController.navigate(Routes.UpliftScore) },
                 onNavigateToProfile = { navController.navigate(Routes.Profile) },
+                onNavigateToCalories = { navController.navigate(Routes.NutritionIntake) },
+                onNavigateToMeals = { navController.navigate(Routes.nutritionMyMeals()) },
+                onNavigateToWorkout = { workoutId -> navController.navigate(FitnessRoutes.workoutDetail(workoutId)) },
+                onNavigateToWorkouts = { navController.navigate(FitnessRoutes.Hub) },
+                onNavigateToActivities = { navController.navigate(FitnessRoutes.ActivityStatus) },
                 onNavigateToTab = { route ->
-                    if (route == "profile") {
-                        navController.navigate(Routes.Profile)
-                    } else if (route == "notifications") {
-                        navController.navigate(Routes.SettingsNotifications)
+                    when (route) {
+                        "profile" -> navController.navigate(Routes.Profile)
+                        "uplift_score" -> navController.navigate(Routes.UpliftScore)
+                        "notifications" -> navController.navigate(Routes.Notifications)
+                    }
+                }
+            )
+        }
+        composable(Routes.Notifications) {
+            val userId = authRepository.currentUser.value?.id ?: "demo_user_id"
+            NotificationsScreenRoute(
+                userId = userId,
+                onNavigateTab = { route ->
+                    when (route) {
+                        "home" -> navController.navigate(Routes.Main)
+                        "uplift_score" -> navController.navigate(Routes.UpliftScore)
+                        "profile" -> navController.navigate(Routes.Profile)
+                    }
+                }
+            )
+        }
+        composable(Routes.UpliftScore) {
+            val userId = authRepository.currentUser.value?.id ?: "demo_user_id"
+            UpliftScoreScreenRoute(
+                userId = userId,
+                onNavigateTab = { route ->
+                    when (route) {
+                        "home" -> navController.navigate(Routes.Main)
+                        "profile" -> navController.navigate(Routes.Profile)
+                        "notifications" -> navController.navigate(Routes.Notifications)
                     }
                 }
             )
@@ -132,10 +187,10 @@ fun MovaNavHost(authRepository: AuthRepository, assessmentRepository: Assessment
                     }
                 },
                 onNavigateTab = { route ->
-                    if (route == "home") {
-                        navController.navigate(Routes.Main)
-                    } else if (route == "notifications") {
-                        navController.navigate(Routes.SettingsNotifications)
+                    when (route) {
+                        "home" -> navController.navigate(Routes.Main)
+                        "uplift_score" -> navController.navigate(Routes.UpliftScore)
+                        "notifications" -> navController.navigate(Routes.Notifications)
                     }
                 },
                 onPremiumFeature = { navController.navigate(Routes.Premium) }
@@ -198,5 +253,10 @@ fun MovaNavHost(authRepository: AuthRepository, assessmentRepository: Assessment
                 onBack = { navController.popBackStack() }
             )
         }
+
+        // Module sub-graphs
+        fitnessGraph(navController)
+        nutritionGraph(navController, nutritionContainer)
+        searchGraph(navController)
     }
 }

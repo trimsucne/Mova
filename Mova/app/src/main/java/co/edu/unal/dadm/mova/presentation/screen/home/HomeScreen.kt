@@ -3,6 +3,7 @@ package co.edu.unal.dadm.mova.presentation.screen.home
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -91,7 +92,7 @@ fun HomeScreen(
                 unreadNotifications = uiState.unreadNotificationsCount
             )
         },
-        containerColor = MovaColor.BackgroundWhite
+        containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -186,4 +187,3 @@ fun HomeScreen(
         }
     }
 }
-

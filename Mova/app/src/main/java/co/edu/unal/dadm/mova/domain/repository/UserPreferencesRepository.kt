@@ -7,7 +7,8 @@ data class UserPreferences(
     val darkMode: Boolean = false,
     val unitSystem: UnitSystem = UnitSystem.METRIC,
     val notificationsEnabled: Boolean = true,
-    val avatarPath: String? = null
+    val avatarPath: String? = null,
+    val onboardingCompleted: Boolean = false
 )
 
 interface UserPreferencesRepository {
@@ -16,4 +17,5 @@ interface UserPreferencesRepository {
     suspend fun setUnitSystem(unitSystem: UnitSystem)
     suspend fun setNotificationsEnabled(enabled: Boolean)
     suspend fun setAvatarPath(path: String)
+    suspend fun setOnboardingCompleted(completed: Boolean)
 }

@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import co.edu.unal.dadm.mova.R
+import co.edu.unal.dadm.mova.core.di.RepositoryModule
 import co.edu.unal.dadm.mova.data.preferences.UserPreferencesImpl
 import co.edu.unal.dadm.mova.domain.model.PremiumFeature
 import co.edu.unal.dadm.mova.domain.model.UserProfile
@@ -50,7 +51,6 @@ import co.edu.unal.dadm.mova.presentation.charts.BarChartWeekly
 import co.edu.unal.dadm.mova.presentation.components.ImagePlaceholder
 import co.edu.unal.dadm.mova.presentation.components.MovaBottomBar
 import co.edu.unal.dadm.mova.presentation.theme.MovaField
-import co.edu.unal.dadm.mova.presentation.theme.MovaInk
 import co.edu.unal.dadm.mova.presentation.theme.MovaMuted
 import co.edu.unal.dadm.mova.presentation.theme.MovaOrange
 import co.edu.unal.dadm.mova.presentation.viewmodel.profile.ProfileViewModel
@@ -68,8 +68,9 @@ fun ProfileScreen(
 ) {
     val context = LocalContext.current
     val preferencesRepository = remember(context) { UserPreferencesImpl(context) }
+    val progressRepository = remember { RepositoryModule.progressRepository }
     val profileViewModel: ProfileViewModel = viewModel(
-        factory = ProfileViewModelFactory(repository, preferencesRepository, null, userId)
+        factory = ProfileViewModelFactory(repository, preferencesRepository, progressRepository, userId)
     )
     val state by profileViewModel.state.collectAsStateWithLifecycle()
 
@@ -98,7 +99,8 @@ fun ProfileScreen(
                     profile = state.profile,
                     avatarPath = state.avatarPath,
                     onSettings = onSettings,
-                    onAvatar = onAvatarPicker
+                    onAvatar = onAvatarPicker,
+                    onBack = { onNavigateTab("home") }
                 )
 
                 Column(
@@ -157,7 +159,8 @@ private fun ProfileHero(
     profile: UserProfile?,
     avatarPath: String?,
     onSettings: () -> Unit,
-    onAvatar: () -> Unit
+    onAvatar: () -> Unit,
+    onBack: () -> Unit
 ) {
     val effectiveAvatar = avatarPath ?: profile?.avatarPath ?: profile?.avatarId ?: "avatar_2"
     val avatarDrawableRes = when (effectiveAvatar) {
@@ -182,6 +185,25 @@ private fun ProfileHero(
             shape = RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp),
             backgroundColor = MovaOrange
         )
+
+        // Back button on top left
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(16.dp)
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.25f))
+                .clickable(onClick = onBack),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "‹",
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White
+            )
+        }
 
         // Settings gear button on top right
         Box(
