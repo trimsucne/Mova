@@ -16,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,7 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -40,7 +40,6 @@ import co.edu.unal.dadm.mova.presentation.components.MovaPrimaryButton
 import co.edu.unal.dadm.mova.presentation.components.MovaTextField
 import co.edu.unal.dadm.mova.presentation.screen.auth.components.AuthHeader
 import co.edu.unal.dadm.mova.presentation.screen.auth.components.SocialLoginRow
-import co.edu.unal.dadm.mova.presentation.theme.MovaInk
 import co.edu.unal.dadm.mova.presentation.theme.MovaOrange
 import co.edu.unal.dadm.mova.presentation.viewmodel.auth.AuthViewModelFactory
 import co.edu.unal.dadm.mova.presentation.viewmodel.auth.SignUpViewModel
@@ -152,8 +151,8 @@ fun SignUpScreen(
                 text = "Sign Up",
                 onClick = viewModel::signUp,
                 enabled = !state.isLoading,
-                containerColor = MovaInk,
-                contentColor = Color.White
+                containerColor = MaterialTheme.colorScheme.secondary,
+                contentColor = MaterialTheme.colorScheme.onSecondary
             )
 
             if (state.isLoading) {
@@ -164,7 +163,11 @@ fun SignUpScreen(
 
             SocialLoginRow(
                 enabled = !state.isLoading,
-                onGoogleClick = { launcher.launch(client.signInIntent) }
+                onGoogleClick = {
+                    client.signOut().addOnCompleteListener {
+                        launcher.launch(client.signInIntent)
+                    }
+                }
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -173,7 +176,7 @@ fun SignUpScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center
             ) {
-                Text(text = "Already have an account? ", fontSize = 14.sp, color = Color.Gray)
+                Text(text = "Already have an account? ", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(
                     text = "Sign In.",
                     fontSize = 14.sp,

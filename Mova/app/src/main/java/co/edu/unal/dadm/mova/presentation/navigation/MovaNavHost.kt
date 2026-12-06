@@ -1,16 +1,14 @@
 package co.edu.unal.dadm.mova.presentation.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
-import co.edu.unal.dadm.mova.core.di.NutritionContainer
 import co.edu.unal.dadm.mova.data.preferences.UserPreferencesImpl
 import co.edu.unal.dadm.mova.data.repository.ProfileRepositoryImpl
-import co.edu.unal.dadm.mova.domain.model.WorkoutCategory
 import co.edu.unal.dadm.mova.domain.repository.AssessmentRepository
 import co.edu.unal.dadm.mova.domain.repository.AuthRepository
 import co.edu.unal.dadm.mova.presentation.screen.auth.ResetMethodScreen
@@ -20,7 +18,6 @@ import co.edu.unal.dadm.mova.presentation.screen.auth.SignInScreen
 import co.edu.unal.dadm.mova.presentation.screen.auth.SignUpScreen
 import co.edu.unal.dadm.mova.presentation.screen.auth.WelcomeScreen
 import co.edu.unal.dadm.mova.presentation.screen.home.HomeScreenRoute
-import co.edu.unal.dadm.mova.presentation.screen.home.NotificationsScreenRoute
 import co.edu.unal.dadm.mova.presentation.screen.onboarding.AssessmentScreen
 import co.edu.unal.dadm.mova.presentation.screen.onboarding.AvatarStep
 import co.edu.unal.dadm.mova.presentation.screen.onboarding.IntroPagerScreen
@@ -32,8 +29,6 @@ import co.edu.unal.dadm.mova.presentation.screen.profile.NotificationSettingsScr
 import co.edu.unal.dadm.mova.presentation.screen.profile.PersonalInfoScreen
 import co.edu.unal.dadm.mova.presentation.screen.profile.PremiumScreen
 import co.edu.unal.dadm.mova.presentation.screen.profile.ProfileScreen
-import co.edu.unal.dadm.mova.presentation.screen.progress.UpliftScoreScreenRoute
-import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -44,10 +39,9 @@ fun MovaNavHost(authRepository: AuthRepository, assessmentRepository: Assessment
     val context = LocalContext.current
     val profileRepository = ProfileRepositoryImpl(context)
     val preferencesRepository = UserPreferencesImpl(context)
-    val nutritionContainer = remember { NutritionContainer.get(context) }
-    // Con sesión abierta se entra directo a Home; si no, a Welcome.
-    val startDestination = remember { if (FirebaseAuth.getInstance().currentUser != null) Routes.Main else Routes.Welcome }
-    val onNavigateTab: (String) -> Unit = { tab -> navController.navigateToTab(tab) }
+    val currentUser by authRepository.currentUser.collectAsStateWithLifecycle()
+    val startDestination = if (currentUser != null) Routes.Main else Routes.Welcome
+
     NavHost(navController = navController, startDestination = startDestination) {
         composable(Routes.Welcome) {
             WelcomeScreen(
@@ -101,38 +95,28 @@ fun MovaNavHost(authRepository: AuthRepository, assessmentRepository: Assessment
                 authRepository = authRepository,
                 assessmentRepository = assessmentRepository,
                 onComplete = {
-                    navController.navigate(Routes.Main) {
+                    navController.navigate(Routes.Profile) {
                         popUpTo(Routes.Assessment) { inclusive = true }
                     }
                 }
             )
         }
         composable(Routes.Main) {
-            // Mismo userId que usa Nutrición para sus registros (uid de Firebase o "local").
-            val userId = remember { nutritionContainer.currentUserId() }
+            val userId = authRepository.currentUser.value?.id ?: "demo_user_id"
             HomeScreenRoute(
                 userId = userId,
-                onNavigateToNotifications = { navController.navigate(Routes.Notifications) },
-                onNavigateToSearch = { query -> navController.navigate(Routes.search(query)) { launchSingleTop = true } },
-                onNavigateToScore = { navController.navigate(Routes.UpliftScore) },
+                onNavigateToNotifications = { navController.navigate(Routes.SettingsNotifications) },
+                onNavigateToSearch = { },
+                onNavigateToScore = { },
                 onNavigateToProfile = { navController.navigate(Routes.Profile) },
-                onNavigateToTab = onNavigateTab,
-                onNavigateToCalories = { navController.navigate(Routes.NutritionIntake) },
-                onNavigateToMeals = { navController.navigate(Routes.NutritionExplore) },
-                onNavigateToWorkout = { navController.navigate(FitnessRoutes.workoutDetail(it)) },
-                onNavigateToWorkouts = {
-                    navController.navigate(FitnessRoutes.workoutCategory(WorkoutCategory.STRENGTH.id))
-                },
-                onNavigateToActivities = { navController.navigate(FitnessRoutes.ActivityStatus) }
+                onNavigateToTab = { route ->
+                    if (route == "profile") {
+                        navController.navigate(Routes.Profile)
+                    } else if (route == "notifications") {
+                        navController.navigate(Routes.SettingsNotifications)
+                    }
+                }
             )
-        }
-        composable(Routes.Notifications) {
-            val userId = remember { nutritionContainer.currentUserId() }
-            NotificationsScreenRoute(userId = userId, onNavigateTab = onNavigateTab)
-        }
-        composable(Routes.UpliftScore) {
-            val userId = remember { nutritionContainer.currentUserId() }
-            UpliftScoreScreenRoute(userId = userId, onNavigateTab = onNavigateTab)
         }
         composable(Routes.Profile) {
             val userId = authRepository.currentUser.value?.id ?: "demo_user_id"
@@ -145,6 +129,13 @@ fun MovaNavHost(authRepository: AuthRepository, assessmentRepository: Assessment
                     authRepository.signOut()
                     navController.navigate(Routes.Welcome) {
                         popUpTo(Routes.Welcome) { inclusive = true }
+                    }
+                },
+                onNavigateTab = { route ->
+                    if (route == "home") {
+                        navController.navigate(Routes.Main)
+                    } else if (route == "notifications") {
+                        navController.navigate(Routes.SettingsNotifications)
                     }
                 },
                 onPremiumFeature = { navController.navigate(Routes.Premium) }
@@ -199,31 +190,13 @@ fun MovaNavHost(authRepository: AuthRepository, assessmentRepository: Assessment
             LinkedDevicesScreen(onBack = { navController.popBackStack() })
         }
         composable(Routes.SettingsMainSecurity) {
-            MainSecurityScreen(onBack = { navController.popBackStack() })
+            MainSecurityScreen(repository = authRepository, onBack = { navController.popBackStack() })
         }
-        fitnessGraph(navController)
         composable(Routes.Premium) {
             PremiumScreen(
                 onPurchase = { },
                 onBack = { navController.popBackStack() }
             )
         }
-        nutritionGraph(navController, nutritionContainer)
-        searchGraph(navController)
-    }
-}
-
-/** Pestañas de MovaBottomBar (PR #5). Home queda en la base de la pila; las demás no se apilan entre sí. */
-private fun NavHostController.navigateToTab(tab: String) {
-    val route = when (tab) {
-        "home" -> Routes.Main
-        "profile" -> Routes.Profile
-        "notifications" -> Routes.Notifications
-        "uplift_score" -> Routes.UpliftScore
-        else -> return
-    }
-    navigate(route) {
-        popUpTo(Routes.Main)
-        launchSingleTop = true
     }
 }
