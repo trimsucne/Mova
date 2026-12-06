@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatViewModel(
@@ -88,6 +89,10 @@ class ChatViewModel(
                         else -> Unit
                     }
                 }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                local.update { it.copy(error = CoachErrorKind.UNKNOWN) }
             } finally {
                 local.update { it.copy(isSending = false, streamingText = null) }
             }

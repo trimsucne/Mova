@@ -1,10 +1,12 @@
 package co.edu.unal.dadm.mova.presentation.viewmodel.coach
 
+import co.edu.unal.dadm.mova.domain.model.Chat
 import co.edu.unal.dadm.mova.domain.model.CoachErrorKind
 import co.edu.unal.dadm.mova.domain.model.CoachEvent
 import co.edu.unal.dadm.mova.domain.model.Gym
 import co.edu.unal.dadm.mova.domain.model.MessageRole
 import co.edu.unal.dadm.mova.domain.model.MessageStatus
+import co.edu.unal.dadm.mova.domain.repository.ChatRepository
 import co.edu.unal.dadm.mova.domain.usecase.SendMessageUseCase
 import co.edu.unal.dadm.mova.testutil.FakeChatRepository
 import co.edu.unal.dadm.mova.testutil.MainDispatcherRule
@@ -107,6 +109,8 @@ class ChatViewModelTest {
         val messages = vm.state.value.messages.map { it.message }
         assertEquals(2, messages.size)
         assertEquals(MessageStatus.SENT, messages.first().status)
+        assertEquals(MessageRole.ASSISTANT, messages.last().role)
+        assertEquals("Hola!", messages.last().text)
         assertEquals("Hola", coach.lastText)
     }
 
@@ -129,5 +133,37 @@ class ChatViewModelTest {
         assertEquals("rutina de piernas", vm.state.value.input)
         assertFalse(vm.state.value.isListening)
         assertEquals(0, coach.calls)
+    }
+
+    @Test
+    fun `no permite enviar dos veces mientras responde`() = runTest(mainRule.dispatcher) {
+        val coach = ScriptedCoachRepository()
+        val vm = vm(coach)
+        vm.onEvent(ChatEvent.InputChanged("Hola"))
+        vm.onEvent(ChatEvent.Send)
+        vm.onEvent(ChatEvent.InputChanged("Otra"))
+        vm.onEvent(ChatEvent.Send)
+        vm.onEvent(ChatEvent.SuggestionClicked("¿Qué ceno hoy?"))
+
+        assertEquals(1, coach.calls)
+        assertEquals(1, chats.messages.value.count { it.role == MessageRole.USER })
+
+        coach.channel.send(CoachEvent.Done)
+    }
+
+    @Test
+    fun `una excepcion al crear el chat se reporta como error desconocido`() = runTest(mainRule.dispatcher) {
+        val failing = object : ChatRepository by chats {
+            override suspend fun createChat(title: String): Chat = throw IllegalStateException("room")
+        }
+        val send = SendMessageUseCase(failing, ScriptedCoachRepository(), { "" }, clock = { Instant.ofEpochSecond(++tick) })
+        val vm = ChatViewModel(null, failing, send, flowOf(listOf(gym))).also { it.state.launchIn(backgroundScope) }
+        vm.onEvent(ChatEvent.InputChanged("Hola"))
+        vm.onEvent(ChatEvent.Send)
+
+        val s = vm.state.value
+        assertEquals(CoachErrorKind.UNKNOWN, s.error)
+        assertFalse(s.isSending)
+        assertNull(s.streamingText)
     }
 }
