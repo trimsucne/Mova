@@ -126,7 +126,7 @@ El `CoachCard` del Home (`onAskCoachClick`) navega a `coach/intro` si `coachIntr
 ```kotlin
 Firebase.ai(backend = GenerativeBackend.googleAI())
     .generativeModel(
-        modelName = CoachConfig.MODEL,           // "gemini-2.5-flash"
+        modelName = CoachConfig.MODEL,           // "gemini-3.5-flash-lite" (2.5-flash ya no se ofrece a proyectos nuevos)
         systemInstruction = content { text(SYSTEM_PROMPT) },
         tools = listOf(Tool.functionDeclarations(listOf(findNearbyGyms)))
     )
@@ -193,7 +193,7 @@ sealed interface ChatEvent {
 
 ### 7.2 Voz (`VoiceInputButton`)
 
-Usa `SpeechRecognizer` con `RecognizerIntent.ACTION_RECOGNIZE_SPEECH` y el idioma del dispositivo. Pide `RECORD_AUDIO` en tiempo de ejecución. Si `SpeechRecognizer.isRecognitionAvailable` es falso, el botón no se muestra; si el permiso se niega, aparece un snackbar. El texto reconocido se pone en el campo y no se envía solo.
+Usa `SpeechRecognizer` con `RecognizerIntent.ACTION_RECOGNIZE_SPEECH` en español (`es-CO`), no el idioma del dispositivo: con el teléfono en inglés el reconocedor transcribía mal. Pide `RECORD_AUDIO` en tiempo de ejecución. Si `SpeechRecognizer.isRecognitionAvailable` es falso, el botón no se muestra; si el permiso se niega, aparece un snackbar. El texto reconocido se pone en el campo y no se envía solo.
 
 ### 7.3 `ChatHistoryScreen` / `ChatHistoryViewModel`
 

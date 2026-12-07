@@ -1,5 +1,6 @@
 package co.edu.unal.dadm.mova.data.remote
 
+import android.util.Log
 import co.edu.unal.dadm.mova.domain.model.ChatMessage
 import co.edu.unal.dadm.mova.domain.model.CoachErrorKind
 import co.edu.unal.dadm.mova.domain.model.CoachEvent
@@ -74,7 +75,8 @@ class FirebaseCoachRepository(
                     }
                 })
             }
-            val functionResponse = content(role = "function") { part(FunctionResponsePart(CoachConfig.FIND_GYMS, payload)) }
+            // La Gemini API solo acepta los roles user y model; la respuesta de la herramienta va como user.
+            val functionResponse = content(role = "user") { part(FunctionResponsePart(CoachConfig.FIND_GYMS, payload)) }
             var separated = !emittedText
             chat.sendMessageStream(functionResponse).collect { response ->
                 response.text?.takeIf { it.isNotEmpty() }?.let {
@@ -87,7 +89,10 @@ class FirebaseCoachRepository(
             }
         }
         emit(CoachEvent.Done)
-    }.catch { e -> emit(CoachEvent.Error(e.toErrorKind())) }
+    }.catch { e ->
+        Log.w("FirebaseCoach", "Gemini request failed", e)
+        emit(CoachEvent.Error(e.toErrorKind()))
+    }
 
     private fun ChatMessage.toContent(): Content =
         content(role = if (role == MessageRole.USER) "user" else "model") { text(text) }

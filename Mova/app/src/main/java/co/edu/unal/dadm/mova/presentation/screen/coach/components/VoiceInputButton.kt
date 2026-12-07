@@ -22,7 +22,12 @@ import androidx.core.content.ContextCompat
 import co.edu.unal.dadm.mova.presentation.components.MovaIcons
 import co.edu.unal.dadm.mova.presentation.theme.MovaMuted
 import co.edu.unal.dadm.mova.presentation.theme.MovaOrange
-import java.util.Locale
+
+/**
+ * El coach habla español: se dicta en español aunque el teléfono esté en otro idioma,
+ * porque con el idioma del sistema (p. ej. inglés) el reconocedor transcribe mal.
+ */
+private const val DICTATION_LANGUAGE = "es-CO"
 
 /**
  * Dictado con SpeechRecognizer (§7.2). No se muestra si el dispositivo no tiene reconocedor.
@@ -65,7 +70,8 @@ fun VoiceInputButton(
     fun startListening() {
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault().toLanguageTag())
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, DICTATION_LANGUAGE)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, DICTATION_LANGUAGE)
         recognizer.startListening(intent)
         onListeningChange(true)
     }
