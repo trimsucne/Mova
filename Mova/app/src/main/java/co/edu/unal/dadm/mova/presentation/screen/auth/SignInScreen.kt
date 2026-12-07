@@ -42,7 +42,6 @@ import co.edu.unal.dadm.mova.presentation.components.MovaPrimaryButton
 import co.edu.unal.dadm.mova.presentation.components.MovaTextField
 import co.edu.unal.dadm.mova.presentation.screen.auth.components.AuthHeader
 import co.edu.unal.dadm.mova.presentation.screen.auth.components.SocialLoginRow
-import co.edu.unal.dadm.mova.presentation.theme.MovaInk
 import co.edu.unal.dadm.mova.presentation.theme.MovaOrange
 import co.edu.unal.dadm.mova.presentation.viewmodel.auth.AuthViewModelFactory
 import co.edu.unal.dadm.mova.presentation.viewmodel.auth.SignInViewModel
@@ -146,8 +145,8 @@ fun SignInScreen(
                 text = "Sign In",
                 onClick = viewModel::signIn,
                 enabled = !state.isLoading,
-                containerColor = MovaInk,
-                contentColor = Color.White
+                containerColor = MaterialTheme.colorScheme.secondary,
+                contentColor = MaterialTheme.colorScheme.onSecondary
             )
 
             if (state.isLoading) {
@@ -158,7 +157,11 @@ fun SignInScreen(
 
             SocialLoginRow(
                 enabled = !state.isLoading,
-                onGoogleClick = { launcher.launch(client.signInIntent) }
+                onGoogleClick = {
+                    client.signOut().addOnCompleteListener {
+                        launcher.launch(client.signInIntent)
+                    }
+                }
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -167,7 +170,7 @@ fun SignInScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center
             ) {
-                Text(text = "Don't have an account? ", fontSize = 14.sp, color = Color.Gray)
+                Text(text = "Don't have an account? ", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(
                     text = "Sign Up.",
                     fontSize = 14.sp,

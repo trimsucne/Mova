@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -27,7 +28,6 @@ import androidx.compose.ui.unit.sp
 import co.edu.unal.dadm.mova.R
 import co.edu.unal.dadm.mova.presentation.components.ImagePlaceholder
 import co.edu.unal.dadm.mova.presentation.theme.MovaInk
-import co.edu.unal.dadm.mova.presentation.theme.MovaMuted
 import co.edu.unal.dadm.mova.presentation.theme.MovaOrange
 
 @Composable
@@ -39,7 +39,6 @@ fun MovaLogo(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Logo image from res/drawable/img_mova_logo.png
         Box(
             modifier = Modifier
                 .size(80.dp)
@@ -59,7 +58,7 @@ fun MovaLogo(
 
         Text(
             text = "MOVA",
-            color = if (inverse) Color.White else MovaInk,
+            color = if (inverse) Color.White else MaterialTheme.colorScheme.onBackground,
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 2.sp
@@ -67,7 +66,7 @@ fun MovaLogo(
 
         Text(
             text = "-Fitness-",
-            color = if (inverse) Color.White.copy(alpha = 0.85f) else MovaMuted,
+            color = if (inverse) Color.White.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium
         )
@@ -144,7 +143,7 @@ fun AuthHeader(
             text = title,
             fontSize = 26.sp,
             fontWeight = FontWeight.Bold,
-            color = MovaInk,
+            color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center
         )
 
@@ -153,7 +152,7 @@ fun AuthHeader(
         Text(
             text = subtitle,
             fontSize = 14.sp,
-            color = MovaMuted,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
     }

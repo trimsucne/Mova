@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -43,8 +44,8 @@ internal fun AssessmentStep(
     headerTitle: String = "Assessment",
     content: @Composable () -> Unit
 ) {
-    val backgroundColor = if (accent) MovaOrange else Color.White
-    val foregroundColor = if (accent) Color.White else MovaInk
+    val backgroundColor = if (accent) MovaOrange else MaterialTheme.colorScheme.background
+    val foregroundColor = if (accent) Color.White else MaterialTheme.colorScheme.onBackground
 
     Column(
         modifier = Modifier
@@ -74,7 +75,7 @@ internal fun AssessmentStep(
             Text(
                 text = description,
                 fontSize = 14.sp,
-                color = if (accent) Color.White.copy(alpha = 0.85f) else MovaMuted,
+                color = if (accent) Color.White.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant,
                 lineHeight = 20.sp
             )
         }
@@ -90,8 +91,8 @@ internal fun AssessmentStep(
             text = "Continue",
             onClick = onContinue,
             enabled = canContinue,
-            containerColor = if (accent) Color.White else MovaInk,
-            contentColor = if (accent) MovaOrange else Color.White
+            containerColor = if (accent) Color.White else MaterialTheme.colorScheme.secondary,
+            contentColor = if (accent) MovaOrange else MaterialTheme.colorScheme.onSecondary
         )
     }
 }
@@ -108,7 +109,7 @@ internal fun OptionButton(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(if (selected) MovaOrange else MovaField)
+            .background(if (selected) MovaOrange else MaterialTheme.colorScheme.surfaceVariant)
             .then(
                 if (selected) Modifier.border(2.dp, MovaOrange, RoundedCornerShape(16.dp))
                 else Modifier
@@ -129,7 +130,7 @@ internal fun OptionButton(
             text = label,
             fontSize = 15.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            color = if (selected) Color.White else MovaInk,
+            color = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f)
         )
 
@@ -152,7 +153,7 @@ internal fun OptionButton(
                         .size(12.dp)
                         .clip(CircleShape)
                         .background(MovaOrange)
-                )
+                    )
             }
         }
     }
