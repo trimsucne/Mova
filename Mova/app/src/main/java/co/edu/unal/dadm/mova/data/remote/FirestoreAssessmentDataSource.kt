@@ -27,4 +27,15 @@ class FirestoreAssessmentDataSource(
             .set(values + ("onboardingCompleted" to true), com.google.firebase.firestore.SetOptions.merge())
             .await()
     }
+
+    /**
+     * Cuentas recientes tienen `onboardingCompleted` en `users/{id}`; las anteriores solo el
+     * documento `assessment/main`. Se acepta cualquiera de los dos.
+     */
+    suspend fun isCompleted(userId: String): Boolean {
+        val user = firestore.collection("users").document(userId)
+        if (user.get().await().getBoolean("onboardingCompleted") == true) return true
+        val assessment = user.collection("assessment").document("main").get().await()
+        return assessment.exists() && assessment.getBoolean("completed") != false
+    }
 }

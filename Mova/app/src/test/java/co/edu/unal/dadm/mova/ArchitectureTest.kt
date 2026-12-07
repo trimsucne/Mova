@@ -47,7 +47,8 @@ class ArchitectureTest {
     fun `presentation de Dev C no importa data`() = assertNoImports(
         dirs = listOf(
             "presentation/screen/workout", "presentation/screen/activity", "presentation/screen/places",
-            "presentation/viewmodel/workout", "presentation/viewmodel/activity", "presentation/viewmodel/places"
+            "presentation/viewmodel/workout", "presentation/viewmodel/activity", "presentation/viewmodel/places",
+            "presentation/screen/coach", "presentation/viewmodel/coach"
         ),
         forbidden = listOf("co.edu.unal.dadm.mova.data"),
         rule = "presentation debe depender de domain, no de data"

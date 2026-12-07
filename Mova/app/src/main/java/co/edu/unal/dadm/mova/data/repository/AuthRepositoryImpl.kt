@@ -21,7 +21,8 @@ class AuthRepositoryImpl(
 
     override val currentUser: StateFlow<AuthUser?> = authDataSource.currentUser
         .map { it?.toDomain() }
-        .stateIn(scope, SharingStarted.Eagerly, null)
+        // Valor inicial síncrono: Firebase ya restauró la sesión, y el listener emite después.
+        .stateIn(scope, SharingStarted.Eagerly, authDataSource.signedInUser?.toDomain())
 
     override suspend fun signIn(email: String, password: String): Result<AuthUser> =
         runFirebaseCall {

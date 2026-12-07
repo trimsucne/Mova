@@ -10,4 +10,6 @@ class AssessmentRepositoryImpl(
     override suspend fun save(userId: String, draft: OnboardingDraft) {
         dataSource.save(userId, draft)
     }
+
+    override suspend fun isCompleted(userId: String): Boolean = dataSource.isCompleted(userId)
 }

@@ -78,3 +78,12 @@ object FitnessRoutes {
     fun activitySummary(logId: String) = "activity_summary/$logId"
     fun directions(gymId: String) = "places/gyms/$gymId/directions"
 }
+
+/** Rutas del Coach de IA (spec coach §5). */
+object CoachRoutes {
+    const val Intro = "coach/intro"
+    const val Chat = "coach/chat?chatId={chatId}"
+    const val History = "coach/history"
+
+    fun chat(chatId: String? = null) = if (chatId == null) "coach/chat" else "coach/chat?chatId=$chatId"
+}
