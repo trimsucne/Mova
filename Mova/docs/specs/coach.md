@@ -157,7 +157,15 @@ Si un repositorio lanza una excepción, su línea se omite y el chat continúa.
 
 ### 6.4 Configuración (una sola vez, en la consola de Firebase)
 
-En *Build → AI Logic → Get started*, elegir **Gemini Developer API**. No se guardan claves en el repositorio; el SDK usa la configuración de `google-services.json`. App Check queda fuera de esta entrega.
+En *Build → AI Logic → Get started*, elegir **Gemini Developer API**. No se guardan claves en el repositorio; el SDK usa la configuración de `google-services.json`.
+
+**App Check.** Firebase exige App Check para AI Logic (en este proyecto la exigencia está en modo supervisado hasta el 21 de enero de 2027). La app lo instala en `AppCheckSetup`: proveedor de depuración en `src/debug` y Play Integrity en `src/release`, con tokens de uso limitado. Cada desarrollador registra una vez su token de depuración:
+
+1. Ejecutar la app en debug y buscar en Logcat `DebugAppCheckProvider`: imprime `Firebase App Check debug token: …`.
+2. En la consola: *App Check → Apps → Mova → ⋮ → Administrar tokens de depuración → Agregar token*, y pegarlo.
+3. El token dura mientras no se desinstale la app ni se borren sus datos.
+
+Para publicar hay que registrar Play Integrity con la huella SHA-256 de la llave de firma de release.
 
 ## 7. Presentación
 
@@ -246,6 +254,5 @@ Unitarias, con JUnit y `kotlinx-coroutines-test`:
 
 - Pantalla de estadísticas de chats (CFA 19, `ChatStatsScreen`).
 - Sincronizar chats con Firestore.
-- Firebase App Check.
 - Acciones del coach sobre los datos (por ejemplo registrar una comida desde el chat).
 - Contexto de sueño, hidratación o plan diario (esos módulos aún no existen).

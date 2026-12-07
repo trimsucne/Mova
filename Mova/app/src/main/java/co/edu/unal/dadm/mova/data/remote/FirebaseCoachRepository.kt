@@ -110,7 +110,8 @@ class FirebaseCoachRepository(
         )
 
         fun defaultModel(): GenerativeModel =
-            Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(
+            // AI Logic solo acepta tokens de App Check de uso limitado.
+            Firebase.ai(backend = GenerativeBackend.googleAI(), useLimitedUseAppCheckTokens = true).generativeModel(
                 modelName = CoachConfig.MODEL,
                 systemInstruction = content { text(CoachConfig.SYSTEM_PROMPT) },
                 tools = listOf(Tool.functionDeclarations(listOf(findGyms)))

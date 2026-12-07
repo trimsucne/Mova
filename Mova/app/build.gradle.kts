@@ -57,6 +57,9 @@ dependencies {
     implementation(libs.firebase.firestore)
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.ai)
+    // App Check es obligatorio para Firebase AI Logic: Play Integrity en release, proveedor de depuración en debug.
+    releaseImplementation(libs.firebase.appcheck.playintegrity)
+    debugImplementation(libs.firebase.appcheck.debug)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.play.services.auth)
     implementation(libs.kotlinx.coroutines.play.services)
