@@ -14,11 +14,12 @@ fun ChatEntity.toDomain() = Chat(
     lastMessagePreview = lastMessagePreview
 )
 
-fun Chat.toEntity() = ChatEntity(
+fun Chat.toEntity(userId: String) = ChatEntity(
     id = id,
     title = title,
     state = state.name,
     createdAt = createdAt.toEpochMilli(),
     updatedAt = updatedAt.toEpochMilli(),
-    lastMessagePreview = lastMessagePreview
+    lastMessagePreview = lastMessagePreview,
+    userId = userId
 )

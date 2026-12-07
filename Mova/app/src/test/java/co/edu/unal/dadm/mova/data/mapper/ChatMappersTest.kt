@@ -15,8 +15,9 @@ class ChatMappersTest {
     @Test
     fun `chat ida y vuelta`() {
         val chat = Chat("c1", "Cena", ChatState.ARCHIVED, at, at.plusSeconds(60), "Prueba una ensalada")
-        val entity = chat.toEntity()
+        val entity = chat.toEntity(userId = "u1")
         assertEquals("ARCHIVED", entity.state)
+        assertEquals("u1", entity.userId)
         assertEquals(chat, entity.toDomain())
     }
 

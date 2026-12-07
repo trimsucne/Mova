@@ -10,20 +10,27 @@ import co.edu.unal.dadm.mova.domain.model.ChatState
 import co.edu.unal.dadm.mova.domain.model.MessageStatus
 import co.edu.unal.dadm.mova.domain.repository.ChatRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import java.time.Instant
 import java.util.UUID
 
 class ChatRepositoryImpl(
     private val db: CoachDatabase,
+    /** Usuario con sesión: el historial y los chats nuevos son suyos. */
+    private val currentUserId: () -> String,
     private val clock: () -> Instant = Instant::now,
     private val newId: () -> String = { UUID.randomUUID().toString() }
 ) : ChatRepository {
     private val chatDao = db.chatDao()
     private val messageDao = db.chatMessageDao()
 
-    override fun observeChats(state: ChatState): Flow<List<Chat>> =
-        chatDao.observeByState(state.name).map { list -> list.map { it.toDomain() } }
+    override fun observeChats(state: ChatState): Flow<List<Chat>> = flow {
+        val userId = currentUserId()
+        chatDao.claimOrphans(userId)
+        emitAll(chatDao.observeByState(userId, state.name).map { list -> list.map { it.toDomain() } })
+    }
 
     override fun observeMessages(chatId: String): Flow<List<ChatMessage>> =
         messageDao.observeByChat(chatId).map { list -> list.map { it.toDomain() } }
@@ -31,7 +38,9 @@ class ChatRepositoryImpl(
     override suspend fun createChat(title: String): Chat {
         val now = clock()
         val chat = Chat(newId(), title, ChatState.ACTIVE, now, now)
-        chatDao.upsert(chat.toEntity())
+        val userId = currentUserId()
+        chatDao.claimOrphans(userId)
+        chatDao.upsert(chat.toEntity(userId))
         return chat
     }
 

@@ -28,9 +28,11 @@ object CoachContainer {
     private val nutrition by lazy { NutritionContainer.get(appContext) }
 
     val database: CoachDatabase by lazy {
-        Room.databaseBuilder(appContext, CoachDatabase::class.java, "coach.db").build()
+        Room.databaseBuilder(appContext, CoachDatabase::class.java, "coach.db")
+            .addMigrations(CoachDatabase.MIGRATION_1_2)
+            .build()
     }
-    val chatRepository: ChatRepository by lazy { ChatRepositoryImpl(database) }
+    val chatRepository: ChatRepository by lazy { ChatRepositoryImpl(database, nutrition.currentUserId) }
     val coachRepository: CoachRepository by lazy {
         if (useFakeCoach) FakeCoachRepository(FitnessContainer.placesRepository)
         else FirebaseCoachRepository(FitnessContainer.placesRepository)

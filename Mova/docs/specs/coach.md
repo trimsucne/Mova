@@ -71,15 +71,15 @@ sealed interface CoachEvent {
 enum class CoachErrorKind { NETWORK, BLOCKED, QUOTA, UNKNOWN }
 ```
 
-### 4.2 Base de datos `coach.db` (Room, versión 1)
+### 4.2 Base de datos `coach.db` (Room, versión 2)
 
-**`chats`**: `id` (PK), `title`, `state` (texto del enum), `createdAt`, `updatedAt` (epoch millis), `lastMessagePreview`.
+**`chats`**: `id` (PK), `title`, `state` (texto del enum), `createdAt`, `updatedAt` (epoch millis), `lastMessagePreview`, `userId` (dueño, con índice). Los chats son de cada cuenta: `ChatRepositoryImpl` recibe el usuario con sesión y solo muestra y crea chats suyos. La migración 1→2 agrega `userId` vacío a los chats existentes, y la primera cuenta que abre el historial o crea un chat los reclama (`claimOrphans`).
 
 **`chat_messages`**: `id` (PK), `chatId` (FK → `chats.id`, `ON DELETE CASCADE`, índice), `role`, `text`, `status`, `gymIds` (lista separada por comas; vacía si no hay), `createdAt`.
 
 DAOs:
 
-- `ChatDao`: `observeByState(state): Flow<List<ChatEntity>>` ordenado por `updatedAt DESC`, `observe(id)`, `upsert`, `updateState(id, state)`, `delete(id)`.
+- `ChatDao`: `observeByState(userId, state): Flow<List<ChatEntity>>`, `claimOrphans(userId)`, ordenado por `updatedAt DESC`, `observe(id)`, `upsert`, `updateState(id, state)`, `delete(id)`.
 - `ChatMessageDao`: `observeByChat(chatId): Flow<List<ChatMessageEntity>>` ordenado por `createdAt ASC`, `lastN(chatId, n)`, `insert`, `updateStatus(id, status)`.
 
 ## 5. Contratos públicos

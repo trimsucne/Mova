@@ -8,8 +8,12 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ChatDao {
-    @Query("SELECT * FROM chats WHERE state = :state ORDER BY updatedAt DESC")
-    fun observeByState(state: String): Flow<List<ChatEntity>>
+    @Query("SELECT * FROM chats WHERE userId = :userId AND state = :state ORDER BY updatedAt DESC")
+    fun observeByState(userId: String, state: String): Flow<List<ChatEntity>>
+
+    /** Asigna a [userId] los chats sin dueño (anteriores a la versión 2 de la base). */
+    @Query("UPDATE chats SET userId = :userId WHERE userId = ''")
+    suspend fun claimOrphans(userId: String)
 
     @Upsert
     suspend fun upsert(chat: ChatEntity)
