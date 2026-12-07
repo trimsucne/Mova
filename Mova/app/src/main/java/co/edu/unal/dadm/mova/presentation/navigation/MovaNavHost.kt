@@ -1,11 +1,13 @@
 package co.edu.unal.dadm.mova.presentation.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -15,7 +17,8 @@ import co.edu.unal.dadm.mova.data.preferences.UserPreferencesImpl
 import co.edu.unal.dadm.mova.data.repository.ProfileRepositoryImpl
 import co.edu.unal.dadm.mova.domain.repository.AssessmentRepository
 import co.edu.unal.dadm.mova.domain.repository.AuthRepository
-import co.edu.unal.dadm.mova.domain.repository.UserPreferences
+import co.edu.unal.dadm.mova.domain.model.StartDestination
+import co.edu.unal.dadm.mova.domain.usecase.ResolveStartDestinationUseCase
 import co.edu.unal.dadm.mova.presentation.screen.auth.ResetMethodScreen
 import co.edu.unal.dadm.mova.presentation.screen.auth.ResetPasswordScreen
 import co.edu.unal.dadm.mova.presentation.screen.auth.ResetSentScreen
@@ -38,8 +41,10 @@ import co.edu.unal.dadm.mova.presentation.screen.profile.ProfileScreen
 import co.edu.unal.dadm.mova.presentation.screen.progress.UpliftScoreScreenRoute
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 @Composable
 fun MovaNavHost(authRepository: AuthRepository, assessmentRepository: AssessmentRepository) {
@@ -49,10 +54,9 @@ fun MovaNavHost(authRepository: AuthRepository, assessmentRepository: Assessment
     val profileRepository = ProfileRepositoryImpl(context)
     val preferencesRepository = remember(context) { UserPreferencesImpl(context) }
     val nutritionContainer = remember(context) { NutritionContainer.get(context) }
-    val currentUser by authRepository.currentUser.collectAsStateWithLifecycle()
-    val preferences by preferencesRepository.preferences.collectAsStateWithLifecycle(
-        initialValue = UserPreferences()
-    )
+    val resolveStart = remember(preferencesRepository, assessmentRepository) {
+        ResolveStartDestinationUseCase(preferencesRepository, assessmentRepository)
+    }
 
     // La intro del coach se muestra solo hasta que el usuario pulsa «Empezar» (spec coach §3).
     val openCoach: () -> Unit = {
@@ -62,13 +66,15 @@ fun MovaNavHost(authRepository: AuthRepository, assessmentRepository: Assessment
         }
     }
 
-    val startDestination = when {
-        currentUser == null -> Routes.Welcome
-        !preferences.onboardingCompleted -> Routes.Onboarding
-        else -> Routes.Main
+    // La ruta inicial se decide una sola vez y antes de dibujar el NavHost: la marca local de
+    // onboarding puede faltar y entonces hay que preguntarle a Firestore (ver ResolveStartDestinationUseCase).
+    var startDestination by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) {
+        startDestination = resolveStart(authRepository.currentUser.value?.id).toRoute()
     }
+    val start = startDestination ?: return
 
-    NavHost(navController = navController, startDestination = startDestination) {
+    NavHost(navController = navController, startDestination = start) {
         composable(Routes.Welcome) {
             WelcomeScreen(
                 onGetStarted = { navController.navigate(Routes.SignUp) },
@@ -82,8 +88,12 @@ fun MovaNavHost(authRepository: AuthRepository, assessmentRepository: Assessment
                 onSignUp = { navController.navigate(Routes.SignUp) },
                 onForgotPassword = { navController.navigate(Routes.ResetMethod) },
                 onAuthenticated = {
-                    val dest = if (preferences.onboardingCompleted) Routes.Main else Routes.Onboarding
-                    navController.navigate(dest) { popUpTo(Routes.SignIn) { inclusive = true } }
+                    scope.launch {
+                        // El listener de Firebase puede emitir el usuario un instante después del login.
+                        val userId = withTimeoutOrNull(5_000) { authRepository.currentUser.filterNotNull().first() }?.id
+                        val dest = resolveStart(userId).toRoute()
+                        navController.navigate(dest) { popUpTo(Routes.SignIn) { inclusive = true } }
+                    }
                 }
             )
         }
@@ -271,4 +281,10 @@ fun MovaNavHost(authRepository: AuthRepository, assessmentRepository: Assessment
         searchGraph(navController)
         coachGraph(navController)
     }
+}
+
+private fun StartDestination.toRoute(): String = when (this) {
+    StartDestination.WELCOME -> Routes.Welcome
+    StartDestination.ONBOARDING -> Routes.Onboarding
+    StartDestination.HOME -> Routes.Main
 }
