@@ -92,7 +92,7 @@ fun MovaNavHost(authRepository: AuthRepository, assessmentRepository: Assessment
                         // El listener de Firebase puede emitir el usuario un instante después del login.
                         val userId = withTimeoutOrNull(5_000) { authRepository.currentUser.filterNotNull().first() }?.id
                         val dest = resolveStart(userId).toRoute()
-                        navController.navigate(dest) { popUpTo(Routes.SignIn) { inclusive = true } }
+                        navController.navigate(dest) { popUpTo(navController.graph.id) { inclusive = true } }
                     }
                 }
             )
@@ -110,7 +110,7 @@ fun MovaNavHost(authRepository: AuthRepository, assessmentRepository: Assessment
                 onBack = { navController.popBackStack() },
                 onSignIn = { navController.navigate(Routes.SignIn) },
                 onAuthenticated = {
-                    navController.navigate(Routes.Onboarding) { popUpTo(Routes.SignUp) { inclusive = true } }
+                    navController.navigate(Routes.Onboarding) { popUpTo(navController.graph.id) { inclusive = true } }
                 }
             )
         }
@@ -140,7 +140,7 @@ fun MovaNavHost(authRepository: AuthRepository, assessmentRepository: Assessment
                         preferencesRepository.setOnboardingCompleted(true)
                     }
                     navController.navigate(Routes.Main) {
-                        popUpTo(Routes.Welcome) { inclusive = true }
+                        popUpTo(navController.graph.id) { inclusive = true }
                     }
                 }
             )
@@ -203,8 +203,11 @@ fun MovaNavHost(authRepository: AuthRepository, assessmentRepository: Assessment
                 onAvatarPicker = { navController.navigate(Routes.AvatarPicker) },
                 onSignOut = {
                     authRepository.signOut()
+                    // La marca de onboarding es del teléfono, no de la cuenta: la siguiente cuenta se
+                    // resuelve de nuevo contra Firestore al iniciar sesión.
+                    scope.launch { preferencesRepository.setOnboardingCompleted(false) }
                     navController.navigate(Routes.Welcome) {
-                        popUpTo(Routes.Welcome) { inclusive = true }
+                        popUpTo(navController.graph.id) { inclusive = true }
                     }
                 },
                 onNavigateTab = { route ->
