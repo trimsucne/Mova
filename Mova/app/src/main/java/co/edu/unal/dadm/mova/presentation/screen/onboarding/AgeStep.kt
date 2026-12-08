@@ -20,8 +20,8 @@ fun AgeStep(
     val currentAge = age ?: 19
 
     AssessmentStep(
-        stepIndex = 1,
-        totalSteps = 9,
+        stepIndex = 2,
+        totalSteps = 10,
         title = "What's your Age?",
         canContinue = currentAge in 13..120,
         onContinue = onContinue,

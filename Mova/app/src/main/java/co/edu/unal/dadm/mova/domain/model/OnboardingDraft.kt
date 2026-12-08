@@ -1,6 +1,8 @@
 package co.edu.unal.dadm.mova.domain.model
 
 data class OnboardingDraft(
+    val displayName: String = "",
+    val location: String = "",
     val age: Int? = null,
     val weightKg: Double? = null,
     val heightCm: Int? = null,

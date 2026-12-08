@@ -253,7 +253,7 @@ private fun ProfileHero(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = profile?.displayName?.ifBlank { "Makise Kurisu" } ?: "Makise Kurisu",
+                text = profile?.displayName?.ifBlank { "Mova Member" } ?: "Mova Member",
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onBackground
@@ -265,7 +265,7 @@ private fun ProfileHero(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = profile?.location?.ifBlank { "Tokyo, Japan" } ?: "Tokyo, Japan",
+                    text = profile?.location?.ifBlank { "Location not set" } ?: "Location not set",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = MovaMuted

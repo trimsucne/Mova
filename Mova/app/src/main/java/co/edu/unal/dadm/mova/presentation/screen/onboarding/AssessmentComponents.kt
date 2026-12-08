@@ -26,8 +26,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import co.edu.unal.dadm.mova.presentation.components.MovaPrimaryButton
 import co.edu.unal.dadm.mova.presentation.components.StepHeader
-import co.edu.unal.dadm.mova.presentation.theme.MovaField
-import co.edu.unal.dadm.mova.presentation.theme.MovaInk
 import co.edu.unal.dadm.mova.presentation.theme.MovaMuted
 import co.edu.unal.dadm.mova.presentation.theme.MovaOrange
 
@@ -142,7 +140,7 @@ internal fun OptionButton(
                 .background(if (selected) Color.White else Color.Transparent)
                 .border(
                     width = 2.dp,
-                    color = if (selected) Color.White else Color.Gray.copy(alpha = 0.6f),
+                    color = if (selected) Color.White else MovaMuted,
                     shape = CircleShape
                 ),
             contentAlignment = Alignment.Center

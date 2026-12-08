@@ -41,7 +41,6 @@ import co.edu.unal.dadm.mova.core.di.FitnessContainer
 import co.edu.unal.dadm.mova.domain.model.Gym
 import co.edu.unal.dadm.mova.presentation.components.hasFineLocation
 import co.edu.unal.dadm.mova.presentation.components.rememberUserLocation
-import co.edu.unal.dadm.mova.presentation.theme.MovaInk
 import co.edu.unal.dadm.mova.presentation.theme.MovaOrange
 import co.edu.unal.dadm.mova.presentation.theme.MovaTheme
 import co.edu.unal.dadm.mova.presentation.viewmodel.places.DirectionsEvent
@@ -139,10 +138,10 @@ fun DirectionsScreen(state: DirectionsUiState, myLocationEnabled: Boolean, onEve
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Surface(
                     modifier = Modifier.weight(1f).height(54.dp).clickable { onEvent(DirectionsEvent.OpenExternalMaps) },
-                    shape = RoundedCornerShape(16.dp), color = MovaInk
+                    shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.secondary
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Text("Open in Maps", color = Color.White, fontWeight = FontWeight.Bold)
+                        Text("Open in Maps", color = MaterialTheme.colorScheme.onSecondary, fontWeight = FontWeight.Bold)
                     }
                 }
                 Box(

@@ -16,8 +16,8 @@ fun DietStep(
     onBack: (() -> Unit)? = null
 ) {
     AssessmentStep(
-        stepIndex = 9,
-        totalSteps = 9,
+        stepIndex = 10,
+        totalSteps = 10,
         headerTitle = "Dietary options",
         title = "What's your diet?",
         description = "Choose the diet that best fits your eating habits.",

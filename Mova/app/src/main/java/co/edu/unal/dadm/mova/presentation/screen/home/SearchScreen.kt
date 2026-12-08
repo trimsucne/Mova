@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -58,9 +59,6 @@ import co.edu.unal.dadm.mova.presentation.screen.nutrition.components.MealImage
 import co.edu.unal.dadm.mova.presentation.screen.nutrition.components.LightStatusBarIcons
 import co.edu.unal.dadm.mova.presentation.screen.nutrition.components.RoundedSquareBackButton
 import co.edu.unal.dadm.mova.presentation.theme.MovaBlueIcon
-import co.edu.unal.dadm.mova.presentation.theme.MovaField
-import co.edu.unal.dadm.mova.presentation.theme.MovaInk
-import co.edu.unal.dadm.mova.presentation.theme.MovaMuted
 import co.edu.unal.dadm.mova.presentation.theme.MovaOrange
 import co.edu.unal.dadm.mova.presentation.theme.MovaTheme
 import co.edu.unal.dadm.mova.presentation.viewmodel.home.AddedMeal
@@ -70,10 +68,6 @@ import co.edu.unal.dadm.mova.presentation.viewmodel.home.SearchStatus
 import co.edu.unal.dadm.mova.presentation.viewmodel.home.SearchUiState
 import co.edu.unal.dadm.mova.presentation.viewmodel.home.SearchViewModel
 import co.edu.unal.dadm.mova.presentation.viewmodel.nutrition.NutritionViewModelFactory
-
-private val ScreenBg = Color(0xFFF8F8F8)
-private val RowGrey = Color(0xFFEEEEEE)
-private val DarkGrey = Color(0xFF3A3B3F)
 
 @Composable
 fun SearchScreen(
@@ -114,7 +108,7 @@ private fun SearchContent(
     onBack: () -> Unit,
     onOpenMeal: (String) -> Unit
 ) {
-    Scaffold(containerColor = ScreenBg, contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0), snackbarHost = { SnackbarHost(snackbar, modifier = Modifier.navigationBarsPadding().imePadding()) }) { padding ->
+    Scaffold(containerColor = MaterialTheme.colorScheme.background, contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0), snackbarHost = { SnackbarHost(snackbar, modifier = Modifier.navigationBarsPadding().imePadding()) }) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             SearchHeader(state = state, onEvent = onEvent, onBack = onBack)
             Column(
@@ -155,7 +149,7 @@ private fun SearchContent(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text(state.error ?: "Search failed", color = MovaMuted, fontWeight = FontWeight.SemiBold)
+                        Text(state.error ?: "Search failed", color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
                         Text(
                             "Retry",
                             color = MovaOrange,
@@ -194,19 +188,19 @@ private fun SearchHeader(state: SearchUiState, onEvent: (SearchEvent) -> Unit, o
                 .fillMaxWidth()
                 .height(52.dp)
                 .clip(RoundedCornerShape(24.dp))
-                .background(Color.White)
+                .background(MaterialTheme.colorScheme.surface)
                 .padding(horizontal = 20.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                 if (state.query.isEmpty()) {
-                    Text("Search our food database...", color = MovaMuted, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Search our food database...", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                 }
                 BasicTextField(
                     value = state.query,
                     onValueChange = { onEvent(SearchEvent.QueryChanged(it)) },
                     singleLine = true,
-                    textStyle = TextStyle(color = DarkGrey, fontSize = 16.sp, fontWeight = FontWeight.Bold),
+                    textStyle = TextStyle(color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp, fontWeight = FontWeight.Bold),
                     cursorBrush = SolidColor(MovaOrange),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { onEvent(SearchEvent.Submit) }),
@@ -260,19 +254,19 @@ private fun SuggestionsCard(suggestions: List<String>, onClick: (String) -> Unit
             .fillMaxWidth()
             .shadow(6.dp, RoundedCornerShape(16.dp))
             .clip(RoundedCornerShape(16.dp))
-            .background(Color.White)
+            .background(MaterialTheme.colorScheme.surface)
             .padding(8.dp)
     ) {
         suggestions.forEachIndexed { index, suggestion ->
             Text(
                 suggestion,
-                color = MovaMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
-                    .background(if (index == 0) MovaField else Color.Transparent)
+                    .background(if (index == 0) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent)
                     .clickable { onClick(suggestion) }
                     .padding(horizontal = 12.dp, vertical = 14.dp)
             )
@@ -297,7 +291,7 @@ private fun LoadingCluster() {
                 Box(Modifier.offset(x, y).size(56.dp).clip(CircleShape).background(color.copy(alpha = 0.55f)))
             }
         }
-        Text("Loading...", color = MovaMuted, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+        Text("Loading...", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 28.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -310,10 +304,10 @@ private fun NotFound(query: String, fallback: List<SearchResult>, onOpen: (Searc
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text("🔍", fontSize = 64.sp)
-            Text("Not Found", color = MovaInk, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
+            Text("Not Found", color = MaterialTheme.colorScheme.onSurface, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
             Text(
                 "No encontramos resultados para \"$query\"",
-                color = MovaMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 fontWeight = FontWeight.SemiBold
             )
@@ -321,7 +315,7 @@ private fun NotFound(query: String, fallback: List<SearchResult>, onOpen: (Searc
         if (fallback.isNotEmpty()) {
             Text(
                 "Maybe you are looking for:",
-                color = MovaInk,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Bold,
                 fontSize = 16.sp,
                 modifier = Modifier.padding(top = 8.dp)
@@ -342,11 +336,11 @@ private fun spanishName(type: MealType): String = when (type) {
 private fun RecentList(recent: List<String>, onClick: (String) -> Unit, onClear: () -> Unit) {
     if (recent.isEmpty()) return
     Column(
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.White).padding(12.dp),
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
-            Text("Recent searches", color = MovaInk, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+            Text("Recent searches", color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
             Text(
                 "Clear",
                 color = MovaOrange,
@@ -360,7 +354,7 @@ private fun RecentList(recent: List<String>, onClick: (String) -> Unit, onClear:
         recent.forEach { text ->
             Text(
                 text,
-                color = MovaMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
@@ -387,7 +381,7 @@ private fun ResultList(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(24.dp))
-                    .background(RowGrey)
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
                     .clickable { onOpen(result) }
                     .padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -405,11 +399,11 @@ private fun ResultList(
                     ) { Text(if (isMeal) "🍽" else "🏋", fontSize = 24.sp) }
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(result.title, color = MovaInk, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text(result.title, color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     if (showScore) {
-                        Text("${result.score}% Match", color = MovaMuted, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Text("${result.score}% Match", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     } else if (result.subtitle.isNotBlank()) {
-                        Text(result.subtitle, color = MovaMuted, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Text(result.subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     }
                 }
                 if (isMeal) {
@@ -417,10 +411,10 @@ private fun ResultList(
                         modifier = Modifier
                             .size(40.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .background(MovaField)
+                            .background(MaterialTheme.colorScheme.surface)
                             .clickable { onAdd(result) },
                         contentAlignment = Alignment.Center
-                    ) { Text("+", color = MovaInk, fontSize = 22.sp, fontWeight = FontWeight.Bold) }
+                    ) { Text("+", color = MaterialTheme.colorScheme.onSurface, fontSize = 22.sp, fontWeight = FontWeight.Bold) }
                 }
             }
         }

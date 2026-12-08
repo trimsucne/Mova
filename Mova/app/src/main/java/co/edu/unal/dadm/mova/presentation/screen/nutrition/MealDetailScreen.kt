@@ -23,6 +23,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -54,11 +55,7 @@ import co.edu.unal.dadm.mova.domain.model.MealType
 import co.edu.unal.dadm.mova.presentation.screen.nutrition.components.MealImage
 import co.edu.unal.dadm.mova.presentation.screen.nutrition.components.PrimaryArrowButton
 import co.edu.unal.dadm.mova.presentation.theme.MovaError
-import co.edu.unal.dadm.mova.presentation.theme.MovaField
-import co.edu.unal.dadm.mova.presentation.theme.MovaInk
-import co.edu.unal.dadm.mova.presentation.theme.MovaMuted
 import co.edu.unal.dadm.mova.presentation.theme.MovaOrange
-import co.edu.unal.dadm.mova.presentation.theme.MovaOrangeSoft
 import co.edu.unal.dadm.mova.presentation.theme.MovaPurpleIcon
 import co.edu.unal.dadm.mova.presentation.viewmodel.nutrition.MealDetailEvent
 import co.edu.unal.dadm.mova.presentation.viewmodel.nutrition.MealDetailUiState
@@ -68,7 +65,6 @@ import java.time.LocalDate
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-private val ScreenBg = Color(0xFFF8F8F8)
 private val ProteinGreen = Color(0xFF4CAF50)
 
 @Composable
@@ -106,7 +102,7 @@ private fun MealDetailContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(ScreenBg)
+            .background(MaterialTheme.colorScheme.background)
             .navigationBarsPadding()
             .verticalScroll(rememberScrollState())
     ) {
@@ -118,7 +114,7 @@ private fun MealDetailContent(
             }
             meal == null -> Text(
                 state.error ?: "Meal not found",
-                color = MovaMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(20.dp)
             )
             else -> {
@@ -132,13 +128,13 @@ private fun MealDetailContent(
                         .offset(y = (-28).dp)
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-                        .background(Color.White)
+                        .background(MaterialTheme.colorScheme.surface)
                         .padding(horizontal = 20.dp, vertical = 22.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            meal.name, color = MovaInk, fontSize = 22.sp, fontWeight = FontWeight.Bold,
+                            meal.name, color = MaterialTheme.colorScheme.onSurface, fontSize = 22.sp, fontWeight = FontWeight.Bold,
                             modifier = Modifier.weight(1f), maxLines = 2
                         )
                         GramsField(
@@ -152,8 +148,8 @@ private fun MealDetailContent(
                         )
                     }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("Nutrition value", color = MovaMuted, fontSize = 14.sp)
-                        Text("${state.kcal} cal", color = MovaMuted, fontSize = 14.sp)
+                        Text("Nutrition value", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
+                        Text("${state.kcal} cal", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
                     }
                     val macros = state.macros
                     val maxMacro = max(1.0, max(macros.proteinG, max(macros.carbsG, macros.fatG)))
@@ -179,14 +175,14 @@ private fun DetailTopBar(onBack: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp))
-            .background(Color.White)
+            .background(MaterialTheme.colorScheme.surface)
             .statusBarsPadding()
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         RoundedSquareBackButton(onClick = onBack)
         Text(
-            "Nutrition", color = MovaInk, fontSize = 18.sp, fontWeight = FontWeight.Bold,
+            "Nutrition", color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center, modifier = Modifier.weight(1f)
         )
         CircleButton("•••", onClick = {}, fontSize = 14.sp)
@@ -196,17 +192,17 @@ private fun DetailTopBar(onBack: () -> Unit) {
 @Composable
 private fun CircleButton(glyph: String, onClick: () -> Unit, fontSize: androidx.compose.ui.unit.TextUnit) {
     Box(
-        modifier = Modifier.size(42.dp).clip(CircleShape).background(MovaField).clickable(onClick = onClick),
+        modifier = Modifier.size(42.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant).clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        Text(glyph, fontSize = fontSize, fontWeight = FontWeight.Bold, color = MovaInk)
+        Text(glyph, fontSize = fontSize, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 
 /** Gramos editables, con el mismo aspecto que el texto en negrita «100g». */
 @Composable
 private fun GramsField(value: String, onValueChange: (String) -> Unit) {
-    val style = TextStyle(color = MovaInk, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
+    val style = TextStyle(color = MaterialTheme.colorScheme.onSurface, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
     Row(verticalAlignment = Alignment.CenterVertically) {
         BasicTextField(
             value = value,
@@ -230,10 +226,10 @@ private fun MacroRow(emoji: String, color: Color, label: String, grams: Double, 
         ) { Text(emoji, fontSize = 18.sp) }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(label, color = MovaInk, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                Text("${grams.roundToInt()}g", color = MovaMuted, fontSize = 13.sp)
+                Text(label, color = MaterialTheme.colorScheme.onSurface, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                Text("${grams.roundToInt()}g", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
             }
-            Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(MovaField)) {
+            Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)) {
                 Box(
                     Modifier
                         .fillMaxWidth((grams / maxGrams).toFloat().coerceIn(0f, 1f))
@@ -258,10 +254,10 @@ private fun DetailMealTypeChips(selected: MealType, onSelect: (MealType) -> Unit
                 text = type.label,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = if (isSelected) MovaOrange else MovaMuted,
+                color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .clip(CircleShape)
-                    .background(if (isSelected) MovaOrangeSoft else MovaField)
+                    .background(if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)
                     .clickable { onSelect(type) }
                     .padding(horizontal = 14.dp, vertical = 8.dp)
             )

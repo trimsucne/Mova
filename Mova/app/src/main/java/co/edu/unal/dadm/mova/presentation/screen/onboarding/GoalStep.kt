@@ -16,8 +16,8 @@ fun GoalStep(
     onBack: (() -> Unit)? = null
 ) {
     AssessmentStep(
-        stepIndex = 7,
-        totalSteps = 9,
+        stepIndex = 8,
+        totalSteps = 10,
         title = "What's your fitness\ngoal/target?",
         canContinue = selected != null,
         onContinue = onContinue,

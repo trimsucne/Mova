@@ -16,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,9 +40,6 @@ import co.edu.unal.dadm.mova.domain.model.DailyIntake
 import co.edu.unal.dadm.mova.domain.model.Macros
 import co.edu.unal.dadm.mova.presentation.charts.SmoothAreaChart
 import co.edu.unal.dadm.mova.presentation.screen.nutrition.components.RoundedSquareBackButton
-import co.edu.unal.dadm.mova.presentation.theme.MovaField
-import co.edu.unal.dadm.mova.presentation.theme.MovaInk
-import co.edu.unal.dadm.mova.presentation.theme.MovaMuted
 import co.edu.unal.dadm.mova.presentation.viewmodel.nutrition.CalorieIntakeUiState
 import co.edu.unal.dadm.mova.presentation.viewmodel.nutrition.CalorieIntakeViewModel
 import co.edu.unal.dadm.mova.presentation.viewmodel.nutrition.NutritionViewModelFactory
@@ -49,7 +47,6 @@ import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
 
-private val ScreenBg = Color(0xFFF8F8F8)
 private val SoftOrange = Color(0xFFFFF0E6)
 private val SoftBlue = Color(0xFFE5EDFF)
 private val SoftGreen = Color(0xFFE9F8E2)
@@ -91,7 +88,7 @@ private fun CalorieIntakeContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(ScreenBg)
+            .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
             .navigationBarsPadding()
             .verticalScroll(rememberScrollState())
@@ -109,12 +106,12 @@ private fun CalorieIntakeContent(
                 textAlign = TextAlign.Center,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
-                color = MovaInk
+                color = MaterialTheme.colorScheme.onSurface
             )
             Box(
-                modifier = Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(MovaField).clickable(onClick = onStats),
+                modifier = Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant).clickable(onClick = onStats),
                 contentAlignment = Alignment.Center
-            ) { Text("⚙", fontSize = 22.sp, color = MovaInk) }
+            ) { Text("⚙", fontSize = 22.sp, color = MaterialTheme.colorScheme.onSurface) }
         }
 
         val intake = state.intake
@@ -128,27 +125,27 @@ private fun CalorieIntakeContent(
             ) {
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("🔥", fontSize = 40.sp)
-                    Text("%,d".format(intake.consumedKcal), fontSize = 56.sp, fontWeight = FontWeight.ExtraBold, color = MovaInk)
-                    Text("Kcal", fontSize = 32.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF9A9AA0))
+                    Text("%,d".format(intake.consumedKcal), fontSize = 56.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("Kcal", fontSize = 32.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 val exceeded = state.exceededBy
                 Text(
                     text = if (exceeded != null) "Hoy superaste tu meta por $exceeded kcal; mañana se equilibra"
                     else "Eat ${intake.remainingKcal} calorie left.",
-                    color = MovaMuted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp,
                     textAlign = TextAlign.Center
                 )
                 if (intake.burnedKcal > 0) {
-                    Text("Goal includes ${intake.burnedKcal} kcal burned today", color = MovaMuted, fontSize = 13.sp)
+                    Text("Goal includes ${intake.burnedKcal} kcal burned today", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
                 }
             }
         }
 
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             Row(
-                modifier = Modifier.clip(RoundedCornerShape(50)).background(MovaField).padding(horizontal = 18.dp, vertical = 10.dp),
+                modifier = Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceVariant).padding(horizontal = 18.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -156,9 +153,9 @@ private fun CalorieIntakeContent(
                 Text(
                     "${today.month.getDisplayName(TextStyle.FULL, Locale.ENGLISH)} ${today.year}",
                     fontWeight = FontWeight.SemiBold,
-                    color = MovaInk
+                    color = MaterialTheme.colorScheme.onSurface
                 )
-                Text("⌄", fontWeight = FontWeight.Bold, color = MovaMuted)
+                Text("⌄", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
@@ -208,7 +205,7 @@ private fun MacroCard(consumed: Macros, modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxWidth()
             .shadow(10.dp, RoundedCornerShape(24.dp), ambientColor = Color(0x22000000), spotColor = Color(0x22000000))
-            .background(Color.White, RoundedCornerShape(24.dp))
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(24.dp))
             .padding(vertical = 18.dp, horizontal = 8.dp),
         horizontalArrangement = Arrangement.SpaceEvenly
     ) {
@@ -224,18 +221,18 @@ private fun MacroColumn(icon: String, iconBg: Color, value: String, label: Strin
         Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(iconBg), contentAlignment = Alignment.Center) {
             Text(icon, fontSize = 20.sp)
         }
-        Text(value, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = MovaInk)
-        Text(label, color = MovaMuted, fontSize = 14.sp)
+        Text(value, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
     }
 }
 
 @Composable
 private fun NavPill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
-        modifier = modifier.height(40.dp).clip(RoundedCornerShape(50)).background(MovaField).clickable(onClick = onClick),
+        modifier = modifier.height(40.dp).clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceVariant).clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        Text(text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MovaInk)
+        Text(text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 

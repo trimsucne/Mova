@@ -46,9 +46,8 @@ import co.edu.unal.dadm.mova.presentation.screen.nutrition.components.PrimaryArr
 import co.edu.unal.dadm.mova.presentation.screen.nutrition.components.LightStatusBarIcons
 import co.edu.unal.dadm.mova.presentation.screen.nutrition.components.RoundedSquareBackButton
 import co.edu.unal.dadm.mova.presentation.theme.MovaBlueIcon
-import co.edu.unal.dadm.mova.presentation.theme.MovaField
 import co.edu.unal.dadm.mova.presentation.theme.MovaInk
-import co.edu.unal.dadm.mova.presentation.theme.MovaMuted
+import co.edu.unal.dadm.mova.presentation.theme.MovaInkBase
 import co.edu.unal.dadm.mova.presentation.theme.MovaOrange
 import co.edu.unal.dadm.mova.presentation.theme.MovaTheme
 import co.edu.unal.dadm.mova.presentation.viewmodel.nutrition.AddMealEvent
@@ -56,8 +55,6 @@ import co.edu.unal.dadm.mova.presentation.viewmodel.nutrition.AddMealUiState
 import co.edu.unal.dadm.mova.presentation.viewmodel.nutrition.AddMealViewModel
 import co.edu.unal.dadm.mova.presentation.viewmodel.nutrition.NutritionViewModelFactory
 import java.time.LocalDate
-
-private val ScreenBg = Color(0xFFF8F8F8)
 
 @Composable
 fun AddMealScreen(
@@ -98,12 +95,12 @@ private fun AddMealContent(
     onSave: () -> Unit
 ) {
     LightStatusBarIcons()
-    Column(modifier = Modifier.fillMaxSize().background(ScreenBg).navigationBarsPadding()) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).navigationBarsPadding()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
-                .background(MovaInk)
+                .background(MovaInkBase)
                 .statusBarsPadding()
                 .padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 28.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -118,7 +115,7 @@ private fun AddMealContent(
         ) {
             SectionTitle("Meal Name")
             Box(
-                modifier = Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(16.dp)).background(MovaField)
+                modifier = Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
                     .padding(horizontal = 16.dp),
                 contentAlignment = Alignment.CenterStart
             ) {
@@ -127,13 +124,13 @@ private fun AddMealContent(
                     Spacer(Modifier.width(12.dp))
                     Box(modifier = Modifier.weight(1f)) {
                         if (state.name.isEmpty()) {
-                            Text("Enter your meal name...", color = MovaMuted, fontSize = 16.sp)
+                            Text("Enter your meal name...", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 16.sp)
                         }
                         BasicTextField(
                             value = state.name,
                             onValueChange = onNameChanged,
                             singleLine = true,
-                            textStyle = TextStyle(color = MovaInk, fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
+                            textStyle = TextStyle(color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
                             cursorBrush = SolidColor(MovaOrange),
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -156,14 +153,14 @@ private fun AddMealContent(
             MacroField("Total Carbs", state.carbs, onCarbsChanged)
             MacroField("Total Fat", state.fat, onFatChanged)
             state.macroError?.let { ErrorText(it) }
-            Text("${state.kcal} kcal", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = MovaMuted)
+            Text("${state.kcal} kcal", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
             state.error?.let { ErrorText(it) }
         }
         PrimaryArrowButton(
             text = if (state.isSaving) "Adding..." else "Continue",
             onClick = onSave,
             enabled = !state.isSaving,
-            containerColor = MovaInk,
+            containerColor = MaterialTheme.colorScheme.primary,
             modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 20.dp, top = 8.dp)
         )
     }
@@ -171,7 +168,7 @@ private fun AddMealContent(
 
 @Composable
 private fun SectionTitle(text: String) {
-    Text(text, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MovaInk)
+    Text(text, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
 }
 
 @Composable
@@ -186,15 +183,15 @@ private fun TypeChip(label: String, selected: Boolean, onClick: () -> Unit) {
         modifier = Modifier
             .then(if (selected) Modifier.border(3.dp, MovaBlueIcon.copy(alpha = 0.25f), shape).padding(3.dp) else Modifier.padding(3.dp))
             .clip(shape)
-            .background(if (selected) MovaBlueIcon else MovaField)
+            .background(if (selected) MovaBlueIcon else MaterialTheme.colorScheme.surfaceVariant)
             .clickable(onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 12.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(label, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = if (selected) Color.White else MovaInk)
+            Text(label, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface)
             Box(
                 modifier = Modifier.size(16.dp).clip(RoundedCornerShape(4.dp))
-                    .border(1.5.dp, if (selected) Color.White else MovaMuted, RoundedCornerShape(4.dp)),
+                    .border(1.5.dp, if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant, RoundedCornerShape(4.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 if (selected) Box(Modifier.size(8.dp).clip(RoundedCornerShape(2.dp)).background(Color.White))
@@ -207,18 +204,18 @@ private fun TypeChip(label: String, selected: Boolean, onClick: () -> Unit) {
 private fun MacroField(label: String, value: String, onChange: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = MovaInk, modifier = Modifier.weight(1f))
-            Text("gram", fontSize = 14.sp, color = MovaMuted)
+            Text(label, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+            Text("gram", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Row(
-            modifier = Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(16.dp)).background(MovaField),
+            modifier = Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Spacer(Modifier.width(14.dp))
             Box(modifier = Modifier.width(4.dp).height(28.dp).clip(RoundedCornerShape(2.dp)).background(MovaOrange))
             Spacer(Modifier.width(14.dp))
             Box(modifier = Modifier.weight(1f)) {
-                if (value.isEmpty()) Text("0", color = MovaMuted, fontSize = 18.sp)
+                if (value.isEmpty()) Text("0", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 18.sp)
                 BasicTextField(
                     value = value,
                     onValueChange = onChange,

@@ -38,7 +38,7 @@ import co.edu.unal.dadm.mova.core.di.FitnessContainer
 import co.edu.unal.dadm.mova.domain.model.WorkoutSeed
 import co.edu.unal.dadm.mova.presentation.components.TopBarBack
 import co.edu.unal.dadm.mova.presentation.components.formatClock
-import co.edu.unal.dadm.mova.presentation.theme.MovaInk
+import co.edu.unal.dadm.mova.presentation.theme.MovaInkBase
 import co.edu.unal.dadm.mova.presentation.theme.MovaOrange
 import co.edu.unal.dadm.mova.presentation.theme.MovaTheme
 import co.edu.unal.dadm.mova.presentation.viewmodel.workout.WorkoutSessionEvent
@@ -75,7 +75,7 @@ fun WorkoutSessionRoute(workoutId: String, onFinished: (sessionId: String) -> Un
 @Composable
 fun WorkoutSessionScreen(state: WorkoutSessionUiState, onEvent: (WorkoutSessionEvent) -> Unit) {
     Column(
-        modifier = Modifier.fillMaxSize().background(MovaInk).statusBarsPadding().navigationBarsPadding().padding(20.dp)
+        modifier = Modifier.fillMaxSize().background(MovaInkBase).statusBarsPadding().navigationBarsPadding().padding(20.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             TopBarBack(onBack = { onEvent(WorkoutSessionEvent.BackClicked) }, foreground = Color.White)
@@ -169,7 +169,7 @@ fun WorkoutSessionScreen(state: WorkoutSessionUiState, onEvent: (WorkoutSessionE
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (state.allDone) MovaOrange else Color.White,
-                    contentColor = if (state.allDone) Color.White else MovaInk
+                    contentColor = if (state.allDone) Color.White else MovaInkBase
                 )
             ) { Text(if (state.allDone) "Finish" else "Finish early", fontWeight = FontWeight.Bold) }
         }

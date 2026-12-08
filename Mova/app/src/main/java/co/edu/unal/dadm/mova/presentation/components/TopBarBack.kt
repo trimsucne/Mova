@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -19,16 +20,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import co.edu.unal.dadm.mova.presentation.theme.MovaField
-import co.edu.unal.dadm.mova.presentation.theme.MovaInk
 
 @Composable
 fun TopBarBack(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     title: String? = null,
-    foreground: Color = MovaInk
+    foreground: Color? = null
 ) {
+    val hasWhiteForeground = foreground == Color.White
+    val foregroundColor = foreground ?: MaterialTheme.colorScheme.onSurface
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -39,7 +40,7 @@ fun TopBarBack(
             modifier = Modifier
                 .size(44.dp)
                 .clip(CircleShape)
-                .background(if (foreground == Color.White) Color.White.copy(alpha = 0.2f) else MovaField)
+                .background(if (hasWhiteForeground) Color.White.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant)
                 .clickable(onClick = onBack),
             contentAlignment = Alignment.Center
         ) {
@@ -47,7 +48,7 @@ fun TopBarBack(
                 text = "‹",
                 fontSize = 26.sp,
                 fontWeight = FontWeight.Bold,
-                color = foreground
+                color = foregroundColor
             )
         }
 
@@ -57,7 +58,7 @@ fun TopBarBack(
                 text = title,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                color = foreground
+                color = foregroundColor
             )
         }
     }

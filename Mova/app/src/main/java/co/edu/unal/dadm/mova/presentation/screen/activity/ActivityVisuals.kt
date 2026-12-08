@@ -2,7 +2,7 @@ package co.edu.unal.dadm.mova.presentation.screen.activity
 
 import androidx.compose.ui.graphics.Color
 import co.edu.unal.dadm.mova.domain.model.ActivityType
-import co.edu.unal.dadm.mova.presentation.theme.MovaInk
+import co.edu.unal.dadm.mova.presentation.theme.MovaInkBase
 import co.edu.unal.dadm.mova.presentation.theme.MovaOrange
 
 /** Icono (emoji, sin dependencia de material-icons-extended) por tipo de actividad. */
@@ -20,7 +20,7 @@ fun ActivityType.emoji(): String = when (this) {
 
 /** Colores de la leyenda de Activity Status. */
 fun ActivityType.chartColor(): Color = when (this) {
-    ActivityType.Running -> MovaInk
+    ActivityType.Running -> MovaInkBase
     ActivityType.Jogging -> MovaOrange
     ActivityType.Biking -> Color(0xFFEF4444)
     ActivityType.Weightlifting -> Color(0xFF2563EB)
@@ -31,4 +31,4 @@ fun ActivityType.chartColor(): Color = when (this) {
     ActivityType.Basketball -> Color(0xFF8B37FF)
 }
 
-fun ActivityType.chartTextColor(): Color = if (this == ActivityType.Yoga) MovaInk else Color.White
+fun ActivityType.chartTextColor(): Color = if (this == ActivityType.Yoga) MovaInkBase else Color.White

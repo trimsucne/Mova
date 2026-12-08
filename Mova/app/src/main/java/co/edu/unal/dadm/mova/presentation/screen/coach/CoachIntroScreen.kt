@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,9 +30,6 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import co.edu.unal.dadm.mova.core.di.CoachContainer
 import co.edu.unal.dadm.mova.presentation.components.MovaPrimaryButton
 import co.edu.unal.dadm.mova.presentation.components.TopBarBack
-import co.edu.unal.dadm.mova.presentation.theme.MovaInk
-import co.edu.unal.dadm.mova.presentation.theme.MovaMuted
-import co.edu.unal.dadm.mova.presentation.theme.MovaOrangeSoft
 import co.edu.unal.dadm.mova.presentation.theme.MovaTheme
 import co.edu.unal.dadm.mova.presentation.viewmodel.coach.CoachIntroEvent
 import co.edu.unal.dadm.mova.presentation.viewmodel.coach.CoachIntroViewModel
@@ -52,12 +50,12 @@ fun CoachIntroRoute(onStart: () -> Unit, onBack: () -> Unit) {
 @Composable
 fun CoachIntroScreen(onEvent: (CoachIntroEvent) -> Unit) {
     Column(
-        Modifier.fillMaxSize().background(Color.White).statusBarsPadding().navigationBarsPadding().padding(16.dp),
+        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().navigationBarsPadding().padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         TopBarBack(onBack = { onEvent(CoachIntroEvent.Back) })
         Spacer(Modifier.weight(1f))
-        Box(Modifier.size(140.dp).clip(CircleShape).background(MovaOrangeSoft), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(140.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
             Text("🤖", fontSize = 64.sp)
         }
         Column(
@@ -67,13 +65,13 @@ fun CoachIntroScreen(onEvent: (CoachIntroEvent) -> Unit) {
         ) {
             Text(
                 "Talk to your Personal AI Fitness Coach",
-                fontSize = 26.sp, fontWeight = FontWeight.Bold, color = MovaInk, textAlign = TextAlign.Center
+                fontSize = 26.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground, textAlign = TextAlign.Center
             )
             Text(
                 "Uplift knows your meals and activity, and gives you tips for your day.",
-                color = MovaMuted, textAlign = TextAlign.Center
+                color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center
             )
-            Text("Uplift no reemplaza el consejo médico", fontSize = 12.sp, color = MovaMuted, textAlign = TextAlign.Center)
+            Text("Uplift no reemplaza el consejo médico", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
         Spacer(Modifier.weight(1f))
         MovaPrimaryButton(text = "Empezar", onClick = { onEvent(CoachIntroEvent.Start) }, modifier = Modifier.fillMaxWidth())

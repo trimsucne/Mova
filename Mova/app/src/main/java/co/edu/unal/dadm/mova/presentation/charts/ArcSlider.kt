@@ -18,7 +18,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
-import co.edu.unal.dadm.mova.presentation.theme.MovaInk
+import androidx.compose.material3.MaterialTheme
 import co.edu.unal.dadm.mova.presentation.theme.MovaOrange
 import kotlin.math.PI
 import kotlin.math.atan2
@@ -33,8 +33,9 @@ fun ArcSlider(
     modifier: Modifier = Modifier,
     range: IntRange = 1..5,
     activeColor: Color = MovaOrange,
-    inactiveColor: Color = MovaInk
+    inactiveColor: Color? = null
 ) {
+    val resolvedInactiveColor = inactiveColor ?: MaterialTheme.colorScheme.onSurfaceVariant
     val totalSteps = range.last - range.first
     val minAngle = 180f
     val maxAngle = 360f
@@ -83,7 +84,7 @@ fun ArcSlider(
 
             // Inactive arc track
             drawArc(
-                color = inactiveColor.copy(alpha = 0.85f),
+                color = resolvedInactiveColor.copy(alpha = 0.85f),
                 startAngle = minAngle,
                 sweepAngle = sweepTotal,
                 useCenter = false,
@@ -122,7 +123,7 @@ fun ArcSlider(
                 )
 
                 drawLine(
-                    color = if (step <= (value - range.first)) activeColor else inactiveColor.copy(alpha = 0.4f),
+                    color = if (step <= (value - range.first)) activeColor else resolvedInactiveColor.copy(alpha = 0.4f),
                     start = startTick,
                     end = endTick,
                     strokeWidth = 3.5f

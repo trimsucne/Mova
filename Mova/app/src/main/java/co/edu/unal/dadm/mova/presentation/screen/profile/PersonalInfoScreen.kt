@@ -38,9 +38,9 @@ fun PersonalInfoScreen(
     val state by profileViewModel.state.collectAsStateWithLifecycle()
     val profile = state.profile
 
-    var name by remember(profile) { mutableStateOf(profile?.displayName?.ifBlank { "Makise Kurisu" } ?: "Makise Kurisu") }
+    var name by remember(profile) { mutableStateOf(profile?.displayName.orEmpty()) }
     var email by remember(profile) { mutableStateOf(profile?.email?.ifBlank { "elementary221b@gmail.com" } ?: "elementary221b@gmail.com") }
-    var locationText by remember(profile) { mutableStateOf(profile?.location?.ifBlank { "Tokyo, Japan" } ?: "Tokyo, Japan") }
+    var locationText by remember(profile) { mutableStateOf(profile?.location.orEmpty()) }
     var age by remember(profile) { mutableStateOf((profile?.age ?: 17).toString()) }
     var weight by remember(profile) { mutableStateOf("${(profile?.weightKg ?: 68.0).toInt()} kg") }
 

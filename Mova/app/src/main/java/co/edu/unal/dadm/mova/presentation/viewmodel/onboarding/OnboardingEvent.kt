@@ -6,6 +6,8 @@ import co.edu.unal.dadm.mova.domain.model.Gender
 import co.edu.unal.dadm.mova.domain.model.Goal
 
 sealed interface OnboardingEvent {
+    data class SetDisplayName(val displayName: String) : OnboardingEvent
+    data class SetLocation(val location: String) : OnboardingEvent
     data class SetAge(val age: Int) : OnboardingEvent
     data class SetWeight(val weightKg: Double) : OnboardingEvent
     data class SetHeight(val heightCm: Int) : OnboardingEvent

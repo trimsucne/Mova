@@ -49,7 +49,7 @@ class FirestoreUserDataSource(
             userId = userId,
             email = getString("email").orEmpty(),
             displayName = getString("displayName").orEmpty(),
-            location = getString("location") ?: "Tokyo, Japan",
+            location = getString("location").orEmpty(),
             avatarId = getString("avatarId"),
             avatarUrl = getString("avatarUrl"),
             avatarPath = getString("avatarPath") ?: getString("avatarId"),

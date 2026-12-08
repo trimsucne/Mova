@@ -49,9 +49,6 @@ import co.edu.unal.dadm.mova.domain.model.MealSource
 import co.edu.unal.dadm.mova.domain.model.MealType
 import co.edu.unal.dadm.mova.presentation.screen.nutrition.components.PrimaryArrowButton
 import co.edu.unal.dadm.mova.presentation.screen.nutrition.components.RoundedSquareBackButton
-import co.edu.unal.dadm.mova.presentation.theme.MovaField
-import co.edu.unal.dadm.mova.presentation.theme.MovaInk
-import co.edu.unal.dadm.mova.presentation.theme.MovaMuted
 import co.edu.unal.dadm.mova.presentation.theme.MovaOrange
 import co.edu.unal.dadm.mova.presentation.theme.MovaTheme
 import co.edu.unal.dadm.mova.presentation.viewmodel.nutrition.MyMealsEvent
@@ -64,8 +61,6 @@ import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.math.roundToInt
 
-private val ScreenBg = Color(0xFFF8F8F8)
-private val CardBorder = Color(0xFFEEEEEE)
 private val ProteinGreen = Color(0xFF4CAF50)
 private val FatsRed = Color(0xFFEF6B3C)
 private val CarbsYellow = Color(0xFFF5C518)
@@ -108,12 +103,12 @@ private fun MyMealsContent(
     onExplore: () -> Unit
 ) {
     Column(
-        modifier = Modifier.fillMaxSize().background(ScreenBg).statusBarsPadding().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 16.dp),
+        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             RoundedSquareBackButton(onClick = onBack)
-            Text("My Meals", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = MovaInk)
+            Text("My Meals", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
         }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             items(state.days) { day ->
@@ -121,14 +116,14 @@ private fun MyMealsContent(
             }
         }
         FilterSegments(selected = state.filter, onSelect = onSelectFilter)
-        Text("${state.totalKcal} kcal", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MovaMuted)
+        Text("${state.totalKcal} kcal", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
 
         if (state.visibleLogs.isEmpty()) {
             Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Text(
                     "No meals logged for this day yet.",
-                    color = MovaMuted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
                 )
             }
@@ -157,11 +152,11 @@ private fun MyMealsContent(
         AlertDialog(
             onDismissRequest = onCancelDelete,
             shape = RoundedCornerShape(24.dp),
-            containerColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.surface,
             title = { Text("Delete meal?", fontWeight = FontWeight.Bold) },
-            text = { Text("${log.name} will be removed from ${log.date}.", color = MovaMuted) },
+            text = { Text("${log.name} will be removed from ${log.date}.", color = MaterialTheme.colorScheme.onSurfaceVariant) },
             confirmButton = { TextButton(onClick = onConfirmDelete) { Text("Delete", color = MovaOrange, fontWeight = FontWeight.Bold) } },
-            dismissButton = { TextButton(onClick = onCancelDelete) { Text("Cancel", color = MovaMuted) } }
+            dismissButton = { TextButton(onClick = onCancelDelete) { Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant) } }
         )
     }
 }
@@ -172,7 +167,7 @@ private fun DateTile(day: LocalDate, selected: Boolean, onClick: () -> Unit) {
         modifier = Modifier
             .size(width = 64.dp, height = 72.dp)
             .clip(RoundedCornerShape(14.dp))
-            .background(if (selected) MovaOrange else MovaField)
+            .background(if (selected) MovaOrange else MaterialTheme.colorScheme.surfaceVariant)
             .clickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -180,13 +175,13 @@ private fun DateTile(day: LocalDate, selected: Boolean, onClick: () -> Unit) {
         Text(
             day.month.getDisplayName(TextStyle.SHORT, Locale.getDefault()),
             fontSize = 13.sp,
-            color = if (selected) Color.White else MovaMuted
+            color = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
         )
         Text(
             day.dayOfMonth.toString(),
             fontSize = 22.sp,
             fontWeight = FontWeight.ExtraBold,
-            color = if (selected) Color.White else MovaInk
+            color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface
         )
     }
 }
@@ -197,7 +192,7 @@ private fun FilterSegments(selected: MealType?, onSelect: (MealType?) -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(50))
-            .background(MovaField)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
             .horizontalScroll(rememberScrollState())
             .padding(4.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp)
@@ -209,7 +204,7 @@ private fun FilterSegments(selected: MealType?, onSelect: (MealType?) -> Unit) {
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
-                    .background(if (isSelected) Color.White else Color.Transparent)
+                    .background(if (isSelected) MaterialTheme.colorScheme.surface else Color.Transparent)
                     .clickable { onSelect(type) }
                     .padding(horizontal = 16.dp, vertical = 9.dp),
                 contentAlignment = Alignment.Center
@@ -218,7 +213,7 @@ private fun FilterSegments(selected: MealType?, onSelect: (MealType?) -> Unit) {
                     label,
                     fontSize = 14.sp,
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                    color = if (isSelected) MovaInk else MovaMuted
+                    color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -232,30 +227,30 @@ private fun MealLogCard(log: MealLog, onMore: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(Color.White)
-            .border(1.dp, CardBorder, shape)
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outline, shape)
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
-                modifier = Modifier.size(36.dp).clip(CircleShape).background(MovaField),
+                modifier = Modifier.size(36.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center
             ) { Text("🍽", fontSize = 18.sp) }
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(log.name, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MovaInk, maxLines = 1)
+                Text(log.name, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
                 val grams = log.grams?.let { " - ${it}g" }.orEmpty()
-                Text("🔥 ${log.kcal} kcal$grams", fontSize = 13.sp, color = MovaMuted)
+                Text("🔥 ${log.kcal} kcal$grams", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Box(
                 modifier = Modifier
                     .size(32.dp)
                     .clip(CircleShape)
-                    .border(1.dp, CardBorder, CircleShape)
+                    .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
                     .clickable(onClick = onMore),
                 contentAlignment = Alignment.Center
-            ) { Text("•••", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MovaInk) }
+            ) { Text("•••", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface) }
         }
         Row(modifier = Modifier.fillMaxWidth()) {
             MacroColumn("${log.macros.proteinG.roundToInt()}g", "Protein", ProteinGreen, Modifier.weight(1f))
@@ -271,8 +266,8 @@ private fun MacroColumn(value: String, label: String, color: Color, modifier: Mo
         Box(modifier = Modifier.width(3.dp).height(32.dp).clip(RoundedCornerShape(2.dp)).background(color))
         Spacer(Modifier.width(8.dp))
         Column {
-            Text(value, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MovaInk)
-            Text(label, fontSize = 12.sp, color = MovaMuted)
+            Text(value, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+            Text(label, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
