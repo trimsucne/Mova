@@ -43,11 +43,10 @@ abstract class FitnessDatabase : RoomDatabase() {
     /** Siembra el catalogo (workouts y gimnasios) solo si las tablas estan vacias. */
     suspend fun seedIfEmpty() {
         withTransaction {
-            if (workoutDao().count() == 0) {
-                val rows = WorkoutSeed.workouts.map { it.toEntities() }
-                workoutDao().insertAll(rows.map { it.first })
-                workoutExerciseDao().insertAll(rows.flatMap { it.second })
-            }
+            // REPLACE por id: tambien refresca imagenes/catalogo en instalaciones existentes.
+            val rows = WorkoutSeed.workouts.map { it.toEntities() }
+            workoutDao().insertAll(rows.map { it.first })
+            workoutExerciseDao().insertAll(rows.flatMap { it.second })
             if (gymDao().count() == 0) {
                 gymDao().insertAll(InMemoryPlacesRepository.SAMPLE_GYMS.map { it.toEntity() })
             }

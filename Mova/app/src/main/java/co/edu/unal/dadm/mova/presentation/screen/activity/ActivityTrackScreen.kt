@@ -59,16 +59,10 @@ import co.edu.unal.dadm.mova.presentation.theme.MovaTheme
 import co.edu.unal.dadm.mova.presentation.viewmodel.activity.ActivityTrackEvent
 import co.edu.unal.dadm.mova.presentation.viewmodel.activity.ActivityTrackUiState
 import co.edu.unal.dadm.mova.presentation.viewmodel.activity.ActivityTrackViewModel
-import com.google.android.gms.maps.CameraUpdateFactory
-import com.google.android.gms.maps.model.CameraPosition
-import com.google.android.gms.maps.model.LatLng
-import com.google.maps.android.compose.GoogleMap
-import com.google.maps.android.compose.MapProperties
-import com.google.maps.android.compose.MapUiSettings
-import com.google.maps.android.compose.Polyline
-import com.google.maps.android.compose.rememberCameraPositionState
+import org.osmdroid.util.GeoPoint
+import co.edu.unal.dadm.mova.presentation.components.OsmMap
 
-private val DefaultCenter = LatLng(4.6382, -74.0840)
+private val DefaultCenter = GeoPoint(4.6382, -74.0840)
 
 @Composable
 fun ActivityTrackRoute(type: ActivityType, onSaved: (logId: String) -> Unit, onExit: () -> Unit) {
@@ -198,19 +192,14 @@ fun ActivityTrackScreen(
 
 @Composable
 private fun TrackingMap(route: List<RoutePoint>, fineGranted: Boolean) {
-    val camera = rememberCameraPositionState { position = CameraPosition.fromLatLngZoom(DefaultCenter, 15f) }
-    val points = remember(route) { route.map { LatLng(it.lat, it.lng) } }
-    LaunchedEffect(points.lastOrNull()) {
-        points.lastOrNull()?.let { camera.animate(CameraUpdateFactory.newLatLngZoom(it, 17f)) }
-    }
-    GoogleMap(
+    val points = remember(route) { route.map { GeoPoint(it.lat, it.lng) } }
+    OsmMap(
         modifier = Modifier.fillMaxSize(),
-        cameraPositionState = camera,
-        properties = MapProperties(isMyLocationEnabled = fineGranted),
-        uiSettings = MapUiSettings(zoomControlsEnabled = false, myLocationButtonEnabled = fineGranted)
-    ) {
-        if (points.size >= 2) Polyline(points = points, color = MovaOrange, width = 14f)
-    }
+        center = points.lastOrNull() ?: DefaultCenter,
+        zoom = if (points.isEmpty()) 15.0 else 17.0,
+        polyline = points,
+        showMyLocation = fineGranted
+    )
 }
 
 private fun formatPace(minPerKm: Double): String {

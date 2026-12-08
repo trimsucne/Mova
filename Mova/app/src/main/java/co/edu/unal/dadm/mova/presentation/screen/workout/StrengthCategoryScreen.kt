@@ -130,7 +130,7 @@ fun StrengthCategoryScreen(state: StrengthCategoryUiState, onEvent: (StrengthCat
                                     painter = painterResource(workoutImage(workout.imageKey)),
                                     contentDescription = null,
                                     contentScale = ContentScale.Crop,
-                                    modifier = Modifier.size(88.dp).clip(RoundedCornerShape(20.dp))
+                                    modifier = Modifier.size(88.dp).clip(RoundedCornerShape(20.dp)).background(workoutTint(workout.imageKey))
                                 )
                                 Column(modifier = Modifier.padding(start = 16.dp)) {
                                     Text(workout.title, fontSize = 18.sp, fontWeight = FontWeight.Bold)
