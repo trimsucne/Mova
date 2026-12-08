@@ -20,6 +20,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import org.osmdroid.util.GeoPoint
+import co.edu.unal.dadm.mova.presentation.components.OsmMap
+import co.edu.unal.dadm.mova.presentation.components.OsmMarker
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -47,16 +50,6 @@ import co.edu.unal.dadm.mova.presentation.theme.MovaTheme
 import co.edu.unal.dadm.mova.presentation.viewmodel.places.DirectionsEvent
 import co.edu.unal.dadm.mova.presentation.viewmodel.places.DirectionsUiState
 import co.edu.unal.dadm.mova.presentation.viewmodel.places.DirectionsViewModel
-import com.google.android.gms.maps.CameraUpdateFactory
-import com.google.android.gms.maps.model.CameraPosition
-import com.google.android.gms.maps.model.LatLng
-import com.google.maps.android.compose.GoogleMap
-import com.google.maps.android.compose.MapProperties
-import com.google.maps.android.compose.MapUiSettings
-import com.google.maps.android.compose.Marker
-import com.google.maps.android.compose.Polyline
-import com.google.maps.android.compose.rememberCameraPositionState
-import com.google.maps.android.compose.rememberMarkerState
 
 @Composable
 fun DirectionsRoute(gymId: String, onClose: () -> Unit) {
@@ -92,35 +85,25 @@ fun DirectionsScreen(state: DirectionsUiState, myLocationEnabled: Boolean, onEve
     val gym = state.gym
     Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         if (gym != null) {
-            val dest = LatLng(gym.lat, gym.lng)
-            val origin = if (state.userLat != null && state.userLng != null) LatLng(state.userLat, state.userLng) else null
-            val camera = rememberCameraPositionState { position = CameraPosition.fromLatLngZoom(dest, 15f) }
-            LaunchedEffect(origin) {
-                origin?.let {
-                    val center = LatLng((it.latitude + dest.latitude) / 2, (it.longitude + dest.longitude) / 2)
-                    camera.animate(CameraUpdateFactory.newLatLngZoom(center, 14f))
-                }
-            }
-            GoogleMap(
-                modifier = Modifier.fillMaxSize(),
-                cameraPositionState = camera,
-                properties = MapProperties(isMyLocationEnabled = myLocationEnabled),
-                uiSettings = MapUiSettings(zoomControlsEnabled = false, myLocationButtonEnabled = false)
-            ) {
-                val markerState = rememberMarkerState(key = "gym_${gym.id}", position = dest)
-                Marker(
-                    state = markerState,
-                    title = state.etaMinutes?.let { "Arrival ($it mins)" } ?: gym.name,
-                    snippet = gym.name
-                )
-                if (state.route.size >= 2) {
-                    val points = remember(state.route) { state.route.map { LatLng(it.lat, it.lng) } }
-                    Polyline(points = points, color = MovaOrange, width = 12f)
-                } else if (origin != null) {
+            val dest = GeoPoint(gym.lat, gym.lng)
+            val origin = if (state.userLat != null && state.userLng != null) GeoPoint(state.userLat, state.userLng) else null
+            val center = origin?.let { GeoPoint((it.latitude + dest.latitude) / 2, (it.longitude + dest.longitude) / 2) } ?: dest
+            val points = remember(state.route, origin) {
+                when {
+                    state.route.size >= 2 -> state.route.map { GeoPoint(it.lat, it.lng) }
                     // Sin ruta por calles (cargando o sin red): linea recta de referencia.
-                    Polyline(points = listOf(origin, dest), color = MovaOrange, width = 12f)
+                    origin != null -> listOf(origin, dest)
+                    else -> emptyList()
                 }
             }
+            OsmMap(
+                modifier = Modifier.fillMaxSize(),
+                center = center,
+                zoom = if (origin != null) 14.0 else 15.0,
+                polyline = points,
+                markers = listOf(OsmMarker(gym.lat, gym.lng, state.etaMinutes?.let { "Arrival ($it mins)" } ?: gym.name)),
+                showMyLocation = myLocationEnabled
+            )
         }
         Column(
             modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(16.dp),
