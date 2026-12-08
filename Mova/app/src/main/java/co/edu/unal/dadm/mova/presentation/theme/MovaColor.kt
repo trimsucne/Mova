@@ -1,14 +1,22 @@
 package co.edu.unal.dadm.mova.presentation.theme
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 val MovaOrange = Color(0xFFFF7417)
 val MovaOrangeLight = Color(0xFFFF9A43)
 val MovaOrangeDark = Color(0xFFE05B00)
 val MovaOrangeSoft = Color(0xFFFFF0E6)
-val MovaInk = Color(0xFF111214)
-val MovaMuted = Color(0xFF707176)
-val MovaField = Color(0xFFF1F1F3)
+val MovaInkBase = Color(0xFF111214)
+val MovaMutedBase = Color(0xFF707176)
+val MovaFieldBase = Color(0xFFF1F1F3)
+val MovaInk: Color
+    @Composable get() = MaterialTheme.colorScheme.onSurface
+val MovaMuted: Color
+    @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+val MovaField: Color
+    @Composable get() = MaterialTheme.colorScheme.surfaceVariant
 val MovaBorder = Color(0xFFD9D9DD)
 val MovaError = Color(0xFFFF4B4B)
 val MovaErrorContainer = Color(0xFFFFEAEA)

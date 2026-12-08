@@ -19,15 +19,18 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import co.edu.unal.dadm.mova.presentation.theme.MovaInk
+import androidx.compose.material3.MaterialTheme
+import co.edu.unal.dadm.mova.presentation.theme.MovaMuted
 
 @Composable
 fun WaveformVisualizer(
     modifier: Modifier = Modifier,
     barCount: Int = 13,
-    activeColor: Color = MovaInk,
-    inactiveColor: Color = Color(0xFFDCDDE1)
+    activeColor: Color? = null,
+    inactiveColor: Color? = null
 ) {
+    val resolvedActiveColor = activeColor ?: MaterialTheme.colorScheme.onSurface
+    val resolvedInactiveColor = inactiveColor ?: MovaMuted
     val transition = rememberInfiniteTransition(label = "WaveformAnim")
     val animScale by transition.animateFloat(
         initialValue = 0.6f,
@@ -68,7 +71,7 @@ fun WaveformVisualizer(
                 val barH = (height * 0.75f * baseH * animFactor).coerceIn(24f, height * 0.95f)
 
                 val isCenterBar = i in 4..8
-                val barColor = if (isCenterBar) activeColor.copy(alpha = if (i == 6) 1.0f else 0.85f) else inactiveColor
+                val barColor = if (isCenterBar) resolvedActiveColor.copy(alpha = if (i == 6) 1.0f else 0.85f) else resolvedInactiveColor
 
                 drawRoundRect(
                     color = barColor,

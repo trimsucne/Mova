@@ -29,7 +29,8 @@ import co.edu.unal.dadm.mova.presentation.components.ImagePlaceholder
 import co.edu.unal.dadm.mova.presentation.theme.MovaField
 import co.edu.unal.dadm.mova.presentation.theme.MovaInk
 import co.edu.unal.dadm.mova.presentation.theme.MovaOrange
-import co.edu.unal.dadm.mova.presentation.theme.MovaOrangeSoft
+import co.edu.unal.dadm.mova.presentation.theme.MovaColor
+import co.edu.unal.dadm.mova.presentation.theme.MovaMuted
 
 @Composable
 fun GenderStep(
@@ -77,7 +78,7 @@ fun GenderStep(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(MovaOrangeSoft)
+                    .background(MovaColor.PrimaryOrangeLight)
                     .clickable { onSelected(Gender.PREFER_NOT_TO_SAY) }
                     .padding(vertical = 16.dp),
                 contentAlignment = Alignment.Center
@@ -170,7 +171,7 @@ private fun GenderImageCard(
                     .background(if (isSelected) Color.White else Color.Transparent)
                     .border(
                         width = 2.dp,
-                        color = if (isSelected) MovaOrange else Color.Gray.copy(alpha = 0.6f),
+                        color = if (isSelected) MovaOrange else MovaMuted,
                         shape = CircleShape
                     ),
                 contentAlignment = Alignment.Center

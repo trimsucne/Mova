@@ -20,7 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import co.edu.unal.dadm.mova.presentation.theme.MovaInk
+import co.edu.unal.dadm.mova.presentation.theme.MovaInkBase
 
 @Composable
 fun CurvedHeader(
@@ -32,7 +32,7 @@ fun CurvedHeader(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
-            .background(MovaInk)
+            .background(MovaInkBase)
             .padding(horizontal = 20.dp, vertical = 24.dp)
     ) {
         Column {

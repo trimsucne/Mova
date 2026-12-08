@@ -32,8 +32,10 @@ fun StepHeader(
     title: String = "Assessment",
     onBack: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
-    foreground: Color = MovaInk
+    foreground: Color? = null
 ) {
+    val hasWhiteForeground = foreground == Color.White
+    val foregroundColor = foreground ?: MovaInk
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -45,7 +47,7 @@ fun StepHeader(
                 modifier = Modifier
                     .size(44.dp)
                     .clip(CircleShape)
-                    .background(if (foreground == Color.White) Color.White.copy(alpha = 0.2f) else MovaField)
+                    .background(if (hasWhiteForeground) Color.White.copy(alpha = 0.2f) else MovaField)
                     .clickable(onClick = onBack),
                 contentAlignment = Alignment.Center
             ) {
@@ -53,7 +55,7 @@ fun StepHeader(
                     text = "‹",
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
-                    color = foreground
+                    color = foregroundColor
                 )
             }
             Spacer(modifier = Modifier.width(12.dp))
@@ -63,7 +65,7 @@ fun StepHeader(
             text = title,
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
-            color = foreground
+            color = foregroundColor
         )
 
         Spacer(modifier = Modifier.weight(1f))
@@ -71,14 +73,14 @@ fun StepHeader(
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(10.dp))
-                .background(if (foreground == Color.White) Color.White.copy(alpha = 0.25f) else MovaStepBadgeBg)
+                .background(if (hasWhiteForeground) Color.White.copy(alpha = 0.25f) else MovaStepBadgeBg)
                 .padding(horizontal = 12.dp, vertical = 6.dp)
         ) {
             Text(
                 text = "$currentStep of $totalSteps",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
-                color = if (foreground == Color.White) Color.White else MovaStepBadgeText
+                color = if (hasWhiteForeground) Color.White else MovaStepBadgeText
             )
         }
     }

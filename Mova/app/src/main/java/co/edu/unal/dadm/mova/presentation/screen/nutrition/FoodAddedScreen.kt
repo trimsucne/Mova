@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import co.edu.unal.dadm.mova.presentation.screen.nutrition.components.PrimaryArrowButton
 import co.edu.unal.dadm.mova.presentation.theme.MovaInk
+import co.edu.unal.dadm.mova.presentation.theme.MovaInkBase
 import co.edu.unal.dadm.mova.presentation.theme.MovaMuted
 import co.edu.unal.dadm.mova.presentation.theme.MovaSuccessGreenBg
 
@@ -44,7 +46,7 @@ private fun FoodAddedContent(onBackToMyMeals: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFF2A2B30), MovaInk)))
+            .background(Brush.verticalGradient(listOf(Color(0xFF2A2B30), MovaInkBase)))
             .statusBarsPadding()
             .navigationBarsPadding()
             .padding(24.dp),
@@ -55,7 +57,7 @@ private fun FoodAddedContent(onBackToMyMeals: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(24.dp))
-                    .background(Color.White)
+                    .background(MaterialTheme.colorScheme.surface)
                     .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -82,7 +84,7 @@ private fun FoodAddedContent(onBackToMyMeals: () -> Unit) {
             }
             Spacer(Modifier.height(24.dp))
             Box(
-                modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(Color.White).clickable(onClick = onBackToMyMeals),
+                modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surface).clickable(onClick = onBackToMyMeals),
                 contentAlignment = Alignment.Center
             ) {
                 Text("✕", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MovaInk)

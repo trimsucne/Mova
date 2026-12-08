@@ -4,9 +4,11 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.core.view.WindowCompat
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -25,6 +27,12 @@ class MainActivity : ComponentActivity() {
             val settings by preferences.preferences.collectAsStateWithLifecycle(
                 initialValue = co.edu.unal.dadm.mova.domain.repository.UserPreferences()
             )
+            SideEffect {
+                WindowCompat.getInsetsController(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !settings.darkMode
+                    isAppearanceLightNavigationBars = !settings.darkMode
+                }
+            }
             MovaTheme(darkTheme = settings.darkMode) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),

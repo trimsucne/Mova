@@ -36,6 +36,7 @@ fun BarChartWeekly(
     modifier: Modifier = Modifier
 ) {
     val maxScore = (weeklyData.maxOfOrNull { it.score } ?: 100).coerceAtLeast(100)
+    val trackColor = MovaColor.CardBorder
 
     Column(
         modifier = modifier
@@ -61,7 +62,7 @@ fun BarChartWeekly(
                 val barHeight = (item.score.toFloat() / maxScore.toFloat()) * maxBarHeight
                 val y = size.height - barHeight
 
-                val barColor = if (item.isHighlighted) MovaColor.PrimaryOrange else MovaColor.CardBorder
+                val barColor = if (item.isHighlighted) MovaColor.PrimaryOrange else trackColor
 
                 drawRoundRect(
                     color = barColor,

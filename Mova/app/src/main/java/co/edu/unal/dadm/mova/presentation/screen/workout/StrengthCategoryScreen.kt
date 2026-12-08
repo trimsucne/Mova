@@ -40,7 +40,7 @@ import co.edu.unal.dadm.mova.domain.model.WorkoutSeed
 import co.edu.unal.dadm.mova.domain.model.WorkoutCategory
 import co.edu.unal.dadm.mova.presentation.components.OutlinePill
 import co.edu.unal.dadm.mova.presentation.components.TopBarBack
-import co.edu.unal.dadm.mova.presentation.theme.MovaInk
+import co.edu.unal.dadm.mova.presentation.theme.MovaInkBase
 import co.edu.unal.dadm.mova.presentation.theme.MovaOrange
 import co.edu.unal.dadm.mova.presentation.theme.MovaTheme
 import co.edu.unal.dadm.mova.presentation.viewmodel.workout.StrengthCategoryEvent
@@ -71,7 +71,7 @@ fun StrengthCategoryRoute(
 
 @Composable
 fun StrengthCategoryScreen(state: StrengthCategoryUiState, onEvent: (StrengthCategoryEvent) -> Unit) {
-    Column(modifier = Modifier.fillMaxSize().background(MovaInk)) {
+    Column(modifier = Modifier.fillMaxSize().background(MovaInkBase)) {
         Column(modifier = Modifier.statusBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp)) {
             TopBarBack(onBack = { onEvent(StrengthCategoryEvent.BackClicked) }, foreground = Color.White)
             Row(

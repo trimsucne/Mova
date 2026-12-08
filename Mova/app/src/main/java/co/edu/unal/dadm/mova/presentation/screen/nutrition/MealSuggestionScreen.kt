@@ -21,6 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,7 +32,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -48,19 +48,13 @@ import co.edu.unal.dadm.mova.domain.model.MealType
 import co.edu.unal.dadm.mova.presentation.screen.nutrition.components.MealImage
 import co.edu.unal.dadm.mova.presentation.screen.nutrition.components.PrimaryArrowButton
 import co.edu.unal.dadm.mova.presentation.screen.nutrition.components.RoundedSquareBackButton
-import co.edu.unal.dadm.mova.presentation.theme.MovaField
-import co.edu.unal.dadm.mova.presentation.theme.MovaInk
-import co.edu.unal.dadm.mova.presentation.theme.MovaMuted
 import co.edu.unal.dadm.mova.presentation.theme.MovaOrange
-import co.edu.unal.dadm.mova.presentation.theme.MovaOrangeSoft
 import co.edu.unal.dadm.mova.presentation.viewmodel.nutrition.MealSuggestionEvent
 import co.edu.unal.dadm.mova.presentation.viewmodel.nutrition.MealSuggestionUiState
 import co.edu.unal.dadm.mova.presentation.viewmodel.nutrition.MealSuggestionViewModel
 import co.edu.unal.dadm.mova.presentation.viewmodel.nutrition.NutritionViewModelFactory
 import kotlinx.coroutines.launch
 import java.time.LocalDate
-
-private val ScreenBg = Color(0xFFF8F8F8)
 
 @Composable
 fun MealSuggestionScreen(
@@ -97,7 +91,7 @@ private fun MealSuggestionContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(ScreenBg)
+            .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
             .navigationBarsPadding()
             .padding(horizontal = 20.dp, vertical = 16.dp),
@@ -111,7 +105,7 @@ private fun MealSuggestionContent(
         CategoryRow(selected = state.category, onSelect = onSelectCategory)
         if (pages.isEmpty()) {
             Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                Text("No meals found", color = MovaMuted, fontSize = 16.sp)
+                Text("No meals found", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 16.sp)
             }
             return@Column
         }
@@ -138,10 +132,10 @@ private fun SoftChip(label: String, selected: Boolean, onClick: () -> Unit) {
         text = label,
         fontSize = 13.sp,
         fontWeight = FontWeight.SemiBold,
-        color = if (selected) MovaOrange else MovaMuted,
+        color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier
             .clip(CircleShape)
-            .background(if (selected) MovaOrangeSoft else MovaField)
+            .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp)
     )
@@ -194,7 +188,7 @@ private fun MealPage(meal: Meal, onClick: () -> Unit) {
         MealImage(
             name = meal.name,
             imageRes = meal.imageRes,
-            modifier = Modifier.size(260.dp).clip(CircleShape).background(Color.White).clickable(onClick = onClick)
+            modifier = Modifier.size(260.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface).clickable(onClick = onClick)
         )
         Spacer(Modifier.height(20.dp))
         Text(
@@ -202,12 +196,12 @@ private fun MealPage(meal: Meal, onClick: () -> Unit) {
             color = MovaOrange,
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.clip(CircleShape).background(MovaOrangeSoft).padding(horizontal = 14.dp, vertical = 6.dp)
+            modifier = Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer).padding(horizontal = 14.dp, vertical = 6.dp)
         )
         Spacer(Modifier.height(12.dp))
         Text(
             text = meal.name,
-            color = MovaInk,
+            color = MaterialTheme.colorScheme.onSurface,
             fontSize = 27.sp,
             lineHeight = 32.sp,
             fontWeight = FontWeight.ExtraBold,
@@ -217,8 +211,8 @@ private fun MealPage(meal: Meal, onClick: () -> Unit) {
         )
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-            Text("${meal.prepMinutes}min", color = MovaMuted, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-            Text("${meal.kcal}Kcal", color = MovaMuted, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            Text("${meal.prepMinutes}min", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            Text("${meal.kcal}Kcal", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 15.sp, fontWeight = FontWeight.Medium)
         }
     }
 }
@@ -236,11 +230,11 @@ private fun BoxScope.EdgeTab(glyph: String, atStart: Boolean, enabled: Boolean, 
             .width(30.dp)
             .height(64.dp)
             .clip(shape)
-            .background(MovaField)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        Text(glyph, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = if (enabled) MovaInk else MovaMuted.copy(alpha = 0.4f))
+        Text(glyph, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f))
     }
 }
 

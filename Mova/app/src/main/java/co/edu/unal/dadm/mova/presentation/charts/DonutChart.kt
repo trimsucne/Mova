@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -42,6 +43,7 @@ fun DonutChart(
     modifier: Modifier = Modifier
 ) {
     val sweepAngle = ((score.toFloat() / maxScore.toFloat()) * 360f).coerceIn(0f, 360f)
+    val trackColor = MovaColor.PrimaryOrangeLight
 
     Box(
         modifier = modifier
@@ -53,7 +55,7 @@ fun DonutChart(
             val strokeWidth = 18.dp.toPx()
 
             drawArc(
-                color = MovaColor.PrimaryOrangeLight,
+                color = trackColor,
                 startAngle = -90f,
                 sweepAngle = 360f,
                 useCenter = false,
@@ -129,7 +131,7 @@ fun DonutChart(
                     modifier = Modifier
                         .align(Alignment.Center)
                         .offset(dx, dy)
-                        .background(Color.White, CircleShape)
+                        .background(MaterialTheme.colorScheme.surface, CircleShape)
                         .padding(horizontal = 10.dp, vertical = 8.dp)
                 ) {
                     Text(

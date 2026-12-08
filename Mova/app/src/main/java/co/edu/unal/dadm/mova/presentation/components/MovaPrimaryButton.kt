@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -16,8 +17,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import co.edu.unal.dadm.mova.presentation.theme.MovaInk
-import co.edu.unal.dadm.mova.presentation.theme.MovaOrange
 
 @Composable
 fun MovaPrimaryButton(
@@ -25,10 +24,12 @@ fun MovaPrimaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    containerColor: Color = MovaInk,
-    contentColor: Color = Color.White,
+    containerColor: Color? = null,
+    contentColor: Color? = null,
     trailingText: String? = "→"
 ) {
+    val resolvedContainerColor = containerColor ?: MaterialTheme.colorScheme.secondary
+    val resolvedContentColor = contentColor ?: MaterialTheme.colorScheme.onSecondary
     Button(
         onClick = onClick,
         enabled = enabled,
@@ -37,10 +38,10 @@ fun MovaPrimaryButton(
             .height(54.dp),
         shape = RoundedCornerShape(16.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = containerColor,
-            contentColor = contentColor,
-            disabledContainerColor = containerColor.copy(alpha = 0.4f),
-            disabledContentColor = contentColor.copy(alpha = 0.6f)
+            containerColor = resolvedContainerColor,
+            contentColor = resolvedContentColor,
+            disabledContainerColor = resolvedContainerColor.copy(alpha = 0.4f),
+            disabledContentColor = resolvedContentColor.copy(alpha = 0.6f)
         )
     ) {
         Row(

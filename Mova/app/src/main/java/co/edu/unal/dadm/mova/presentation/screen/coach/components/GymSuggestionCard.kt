@@ -26,7 +26,7 @@ import co.edu.unal.dadm.mova.domain.model.Gym
 import co.edu.unal.dadm.mova.presentation.theme.MovaInk
 import co.edu.unal.dadm.mova.presentation.theme.MovaMuted
 import co.edu.unal.dadm.mova.presentation.theme.MovaOrange
-import co.edu.unal.dadm.mova.presentation.theme.MovaOrangeSoft
+import co.edu.unal.dadm.mova.presentation.theme.MovaColor
 import co.edu.unal.dadm.mova.presentation.theme.MovaTheme
 
 /** Gimnasios sugeridos por el coach (§2 C6). Tocar uno abre la ruta de direcciones de Fitness. */
@@ -35,7 +35,7 @@ fun GymSuggestionCard(gyms: List<Gym>, onGymClick: (String) -> Unit, modifier: M
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MovaOrangeSoft)
+        colors = CardDefaults.cardColors(containerColor = MovaColor.PrimaryOrangeLight)
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Gyms near you", fontWeight = FontWeight.Bold, color = MovaInk)

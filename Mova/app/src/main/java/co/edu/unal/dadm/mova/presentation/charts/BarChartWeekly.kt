@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -20,7 +21,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import co.edu.unal.dadm.mova.presentation.theme.MovaInk
 
 @Composable
 fun BarChartWeekly(
@@ -55,14 +55,14 @@ fun BarChartWeekly(
                         Text(
                             text = level.toString(),
                             fontSize = 10.sp,
-                            color = Color.Gray,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.width(28.dp)
                         )
                         Box(
                             modifier = Modifier
                                 .weight(1f)
                                 .height(1.dp)
-                                .background(Color(0xFFE5E5EA))
+                                .background(MaterialTheme.colorScheme.outline)
                         )
                     }
                 }
@@ -92,13 +92,13 @@ fun BarChartWeekly(
                                 modifier = Modifier
                                     .padding(bottom = 4.dp)
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(MovaInk)
+                                    .background(MaterialTheme.colorScheme.primary)
                                     .padding(horizontal = 10.dp, vertical = 4.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
                                     text = score.toString(),
-                                    color = Color.White,
+                                    color = MaterialTheme.colorScheme.onPrimary,
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -110,7 +110,7 @@ fun BarChartWeekly(
                                 .width(12.dp)
                                 .fillMaxHeight(barHeightFraction)
                                 .clip(RoundedCornerShape(6.dp))
-                                .background(if (isSelected) MovaInk else Color(0xFFD1D1D6))
+                                .background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline)
                         )
                     }
                 }
@@ -130,7 +130,7 @@ fun BarChartWeekly(
                     text = day,
                     fontSize = 11.sp,
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                    color = if (isSelected) MovaInk else Color.Gray
+                    color = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

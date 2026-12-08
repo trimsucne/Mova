@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.border
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -37,9 +38,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import co.edu.unal.dadm.mova.core.di.NutritionContainer
 import co.edu.unal.dadm.mova.domain.model.Macros
-import co.edu.unal.dadm.mova.presentation.theme.MovaField
-import co.edu.unal.dadm.mova.presentation.theme.MovaInk
-import co.edu.unal.dadm.mova.presentation.theme.MovaMuted
 import co.edu.unal.dadm.mova.presentation.theme.MovaOrange
 import co.edu.unal.dadm.mova.presentation.viewmodel.nutrition.CalorieStatsUiState
 import co.edu.unal.dadm.mova.presentation.viewmodel.nutrition.CalorieStatsViewModel
@@ -49,8 +47,6 @@ import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
 
-private val ScreenBg = Color(0xFFF8F8F8)
-private val TrackGrey = Color(0xFFD9D9D9)
 private val StatBlue = Color(0xFF2563EB)
 
 @Composable
@@ -64,47 +60,47 @@ fun CalorieStatsScreen(container: NutritionContainer, onBack: () -> Unit) {
 
 @Composable
 private fun CalorieStatsContent(state: CalorieStatsUiState, today: LocalDate, onBack: () -> Unit) {
-    Box(modifier = Modifier.fillMaxSize().background(ScreenBg)) {
+    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Column(
             modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 RoundedSquareBackButton(onClick = onBack, modifier = Modifier.align(Alignment.CenterStart))
-                Text("Calorie Stats", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = MovaInk)
+                Text("Calorie Stats", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             }
             val share = state.share
             when {
                 state.isLoading -> Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
-                share == null -> Text("No meals logged this month yet.", color = MovaMuted)
+                share == null -> Text("No meals logged this month yet.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 else -> {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("%,d".format(state.totalKcal), fontSize = 56.sp, fontWeight = FontWeight.ExtraBold, color = MovaInk)
-                            Text("kcal", fontSize = 32.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF9A9AA0), modifier = Modifier.padding(bottom = 6.dp))
+                            Text("%,d".format(state.totalKcal), fontSize = 56.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
+                            Text("kcal", fontSize = 32.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 6.dp))
                         }
                         Text(
                             text = today.month.getDisplayName(TextStyle.SHORT, Locale.ENGLISH),
                             fontWeight = FontWeight.SemiBold,
-                            color = MovaInk,
-                            modifier = Modifier.clip(RoundedCornerShape(50)).background(MovaField).padding(horizontal = 16.dp, vertical = 8.dp)
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceVariant).padding(horizontal = 16.dp, vertical = 8.dp)
                         )
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        StatBar("Fat", share.fatPct, MovaInk, Modifier.weight(1f))
+                        StatBar("Fat", share.fatPct, MaterialTheme.colorScheme.onSurface, Modifier.weight(1f))
                         StatBar("Protein", share.proteinPct, StatBlue, Modifier.weight(1f))
                         StatBar("Carbs", share.carbsPct, MovaOrange, Modifier.weight(1f))
                     }
                     Column {
-                        LegendRow("Fat", MovaInk, state.monthMacros.fatG)
-                        HorizontalDivider(color = Color(0xFFE6E6E8))
+                        LegendRow("Fat", MaterialTheme.colorScheme.onSurface, state.monthMacros.fatG)
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                         LegendRow("Protein", StatBlue, state.monthMacros.proteinG)
-                        HorizontalDivider(color = Color(0xFFE6E6E8))
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                         LegendRow("Carbs", MovaOrange, state.monthMacros.carbsG)
                     }
                 }
@@ -129,7 +125,7 @@ private fun CalorieStatsContent(state: CalorieStatsUiState, today: LocalDate, on
 @Composable
 private fun StatBar(label: String, percent: Int, color: Color, modifier: Modifier = Modifier) {
     Box(
-        modifier = modifier.height(260.dp).clip(RoundedCornerShape(28.dp)).background(TrackGrey),
+        modifier = modifier.height(260.dp).clip(RoundedCornerShape(28.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
         contentAlignment = Alignment.BottomCenter
     ) {
         Box(
@@ -159,8 +155,8 @@ private fun LegendRow(name: String, color: Color, grams: Double) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.size(16.dp).clip(CircleShape).background(color))
-        Text(name, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = MovaInk, modifier = Modifier.weight(1f).padding(start = 12.dp))
-        Text("${grams.toInt()}g", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = MovaMuted)
+        Text(name, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f).padding(start = 12.dp))
+        Text("${grams.toInt()}g", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -16,8 +17,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import co.edu.unal.dadm.mova.presentation.theme.MovaField
-import co.edu.unal.dadm.mova.presentation.theme.MovaInk
 import co.edu.unal.dadm.mova.presentation.theme.MovaOrange
 import co.edu.unal.dadm.mova.presentation.theme.MovaTheme
 
@@ -27,7 +26,7 @@ fun ChatBubble(text: String, isUser: Boolean, modifier: Modifier = Modifier, isP
     Box(modifier.fillMaxWidth(), contentAlignment = if (isUser) Alignment.CenterEnd else Alignment.CenterStart) {
         Text(
             text = text,
-            color = if (isUser) Color.White else MovaInk,
+            color = if (isUser) Color.White else MaterialTheme.colorScheme.onSurface,
             fontStyle = if (isPending) FontStyle.Italic else FontStyle.Normal,
             modifier = Modifier
                 .widthIn(max = 300.dp)
@@ -38,7 +37,7 @@ fun ChatBubble(text: String, isUser: Boolean, modifier: Modifier = Modifier, isP
                         bottomEnd = if (isUser) 4.dp else 16.dp
                     )
                 )
-                .background(if (isUser) MovaOrange else MovaField)
+                .background(if (isUser) MovaOrange else MaterialTheme.colorScheme.surfaceVariant)
                 .padding(horizontal = 14.dp, vertical = 10.dp)
         )
     }
