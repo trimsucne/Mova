@@ -24,7 +24,14 @@ class FirestoreAssessmentDataSource(
             .collection("assessment").document("main")
             .set(values).await()
         firestore.collection("users").document(userId)
-            .set(values + ("onboardingCompleted" to true), com.google.firebase.firestore.SetOptions.merge())
+            .set(
+                values + mapOf(
+                    "onboardingCompleted" to true,
+                    "displayName" to draft.displayName.trim(),
+                    "location" to draft.location.trim()
+                ),
+                com.google.firebase.firestore.SetOptions.merge()
+            )
             .await()
     }
 

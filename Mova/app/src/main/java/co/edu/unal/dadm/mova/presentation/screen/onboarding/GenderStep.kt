@@ -40,8 +40,8 @@ fun GenderStep(
     onBack: (() -> Unit)? = null
 ) {
     AssessmentStep(
-        stepIndex = 5,
-        totalSteps = 9,
+        stepIndex = 6,
+        totalSteps = 10,
         title = "What is your gender?",
         canContinue = selected != null,
         onContinue = onContinue,

@@ -42,8 +42,8 @@ fun HeightStep(
     var isCm by remember { mutableStateOf(true) }
 
     AssessmentStep(
-        stepIndex = 3,
-        totalSteps = 9,
+        stepIndex = 4,
+        totalSteps = 10,
         title = "What's your height?",
         canContinue = height in 100f..250f,
         onContinue = onContinue,

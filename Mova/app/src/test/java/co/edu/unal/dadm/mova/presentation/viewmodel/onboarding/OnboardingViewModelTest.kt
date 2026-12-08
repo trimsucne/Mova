@@ -25,6 +25,8 @@ class OnboardingViewModelTest {
     fun `completion accepts required mockup answers`() {
         val viewModel = OnboardingViewModel()
         listOf(
+            OnboardingEvent.SetDisplayName("Mova User"),
+            OnboardingEvent.SetLocation("Bogotá, Colombia"),
             OnboardingEvent.SetAge(25),
             OnboardingEvent.SetDiet(Diet.VEGETARIAN),
             OnboardingEvent.SetWeight(70.0),
@@ -41,6 +43,8 @@ class OnboardingViewModelTest {
 
     // Sin SaveAssessmentUseCase ni userId: Complete no lanza corrutinas.
     private fun complete(vararg events: OnboardingEvent) = OnboardingViewModel().run {
+        onEvent(OnboardingEvent.SetDisplayName("Mova User"))
+        onEvent(OnboardingEvent.SetLocation("Bogotá, Colombia"))
         events.forEach(::onEvent)
         onEvent(OnboardingEvent.Complete)
         uiState.value.draft
@@ -67,5 +71,27 @@ class OnboardingViewModelTest {
     @Test
     fun `chosen diet is kept`() {
         assertEquals(Diet.VEGETARIAN, complete(OnboardingEvent.SetDiet(Diet.VEGETARIAN)).diet)
+    }
+
+    @Test
+    fun `name and location are required before completion`() {
+        val viewModel = OnboardingViewModel()
+        viewModel.onEvent(OnboardingEvent.SetDisplayName("Mova User"))
+
+        viewModel.onEvent(OnboardingEvent.Complete)
+
+        assertFalse(viewModel.uiState.value.isComplete)
+        assertEquals("Enter your name and location to continue.", viewModel.uiState.value.error)
+    }
+
+    @Test
+    fun `completion keeps entered name and location`() {
+        val draft = complete(
+            OnboardingEvent.SetDisplayName("  Mova User  "),
+            OnboardingEvent.SetLocation("  Bogotá, Colombia  ")
+        )
+
+        assertEquals("  Mova User  ", draft.displayName)
+        assertEquals("  Bogotá, Colombia  ", draft.location)
     }
 }

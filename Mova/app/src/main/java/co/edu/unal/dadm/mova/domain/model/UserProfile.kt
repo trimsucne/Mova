@@ -4,7 +4,7 @@ data class UserProfile(
     val userId: String,
     val email: String = "",
     val displayName: String = "",
-    val location: String = "Tokyo, Japan",
+    val location: String = "",
     val avatarId: String? = null,
     val avatarUrl: String? = null,
     val avatarPath: String? = null,

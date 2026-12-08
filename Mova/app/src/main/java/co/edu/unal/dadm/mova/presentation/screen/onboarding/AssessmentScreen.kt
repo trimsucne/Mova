@@ -50,49 +50,57 @@ fun AssessmentScreen(
         }
 
         when (step) {
-            0 -> AgeStep(
-                age = state.draft.age,
-                onAgeChanged = { viewModel.onEvent(OnboardingEvent.SetAge(it)) },
+            0 -> ProfileDetailsStep(
+                name = state.draft.displayName,
+                location = state.draft.location,
+                onNameChanged = { viewModel.onEvent(OnboardingEvent.SetDisplayName(it)) },
+                onLocationChanged = { viewModel.onEvent(OnboardingEvent.SetLocation(it)) },
                 onContinue = { step++ }
             )
-            1 -> WeightStep(
+            1 -> AgeStep(
+                age = state.draft.age,
+                onAgeChanged = { viewModel.onEvent(OnboardingEvent.SetAge(it)) },
+                onContinue = { step++ },
+                onBack = { step-- }
+            )
+            2 -> WeightStep(
                 weightKg = state.draft.weightKg,
                 onWeightChanged = { viewModel.onEvent(OnboardingEvent.SetWeight(it)) },
                 onContinue = { step++ },
                 onBack = { step-- }
             )
-            2 -> HeightStep(
+            3 -> HeightStep(
                 heightCm = state.draft.heightCm,
                 onHeightChanged = { viewModel.onEvent(OnboardingEvent.SetHeight(it)) },
                 onContinue = { step++ },
                 onBack = { step-- }
             )
-            3 -> FitnessLevelStep(
+            4 -> FitnessLevelStep(
                 selected = state.draft.fitnessLevel,
                 onSelected = { viewModel.onEvent(OnboardingEvent.SetFitnessLevel(it)) },
                 onContinue = { step++ },
                 onBack = { step-- }
             )
-            4 -> GenderStep(
+            5 -> GenderStep(
                 selected = state.draft.gender,
                 onSelected = { viewModel.onEvent(OnboardingEvent.SetGender(it)) },
                 onContinue = { step++ },
                 onBack = { step-- }
             )
-            5 -> VoiceStep(
+            6 -> VoiceStep(
                 onContinue = {
                     viewModel.onEvent(OnboardingEvent.SetVoiceNote(null))
                     step++
                 },
                 onBack = { step-- }
             )
-            6 -> GoalStep(
+            7 -> GoalStep(
                 selected = state.draft.goal,
                 onSelected = { viewModel.onEvent(OnboardingEvent.SetGoal(it)) },
                 onContinue = { step++ },
                 onBack = { step-- }
             )
-            7 -> AvatarStep(
+            8 -> AvatarStep(
                 selected = state.draft.avatarId,
                 onSelected = { viewModel.onEvent(OnboardingEvent.SetAvatar(it)) },
                 onContinue = { step++ },

@@ -22,6 +22,8 @@ class OnboardingViewModel(
     fun onEvent(event: OnboardingEvent) {
         val draft = _uiState.value.draft
         val updated = when (event) {
+            is OnboardingEvent.SetDisplayName -> draft.copy(displayName = event.displayName)
+            is OnboardingEvent.SetLocation -> draft.copy(location = event.location)
             is OnboardingEvent.SetAge -> draft.copy(age = event.age)
             is OnboardingEvent.SetWeight -> draft.copy(weightKg = event.weightKg)
             is OnboardingEvent.SetHeight -> draft.copy(heightCm = event.heightCm)
@@ -32,6 +34,10 @@ class OnboardingViewModel(
             is OnboardingEvent.SetVoiceNote -> draft.copy(voiceNote = event.note)
             is OnboardingEvent.SetAvatar -> draft.copy(avatarId = event.avatarId)
             OnboardingEvent.Complete -> {
+                if (draft.displayName.isBlank() || draft.location.isBlank()) {
+                    _uiState.value = _uiState.value.copy(error = "Enter your name and location to continue.")
+                    return
+                }
                 val gender = draft.gender ?: Gender.MALE
                 val completedDraft = draft.copy(
                     age = draft.age ?: 19,
@@ -51,8 +57,11 @@ class OnboardingViewModel(
                         try {
                             saveUseCase(currentUserId, completedDraft)
                             _uiState.value = _uiState.value.copy(draft = completedDraft, isComplete = true, error = null)
-                        } catch (_: Exception) {
-                            _uiState.value = _uiState.value.copy(draft = completedDraft, isComplete = true, error = null)
+                        } catch (exception: Exception) {
+                            _uiState.value = _uiState.value.copy(
+                                draft = completedDraft,
+                                error = exception.message ?: "Unable to save onboarding. Try again."
+                            )
                         }
                     }
                 }
