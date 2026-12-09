@@ -1,0 +1,384 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage[spanish,es-nodecimaldot,es-tabla,es-noshorthands]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit,backgrounds}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+\definecolor{lc}{RGB}{232,238,247}
+\definecolor{dc}{RGB}{226,242,228}
+\definecolor{pc}{RGB}{253,240,222}
+\definecolor{ec}{RGB}{240,232,246}
+
+\lstdefinelanguage{Kotlin}{
+  keywords={class,fun,val,var,object,interface,override,suspend,sealed,data,enum,return,if,else,when,is,in,by,lazy,private,operator,companion,import,package},
+  sensitive=true, comment=[l]{//}, morestring=[b]"
+}
+\lstset{
+  language=Kotlin, basicstyle=\ttfamily\scriptsize, keywordstyle=\bfseries\color{blue!60!black},
+  commentstyle=\itshape\color{gray}, stringstyle=\color{red!50!black},
+  frame=single, framerule=0.3pt, rulecolor=\color{gray!60}, xleftmargin=2pt, xrightmargin=2pt,
+  breaklines=true, columns=fullflexible, keepspaces=true, showstringspaces=false,
+  aboveskip=4pt, belowskip=2pt,
+  literate={ñ}{{\~n}}1 {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {·}{{\textperiodcentered}}1 {Ú}{{\'U}}1
+}
+
+\hyphenation{Fire-base Fire-store Room Kotlin Gemini}
+
+\begin{document}
+
+\title{Mova: Arquitectura por capas, sincronización \emph{offline-first} y un coach conversacional con LLM en una aplicación Android de bienestar}
+
+\author{%
+\begin{tabular}{@{}c@{\hspace{1.5cm}}c@{}}
+\begin{minipage}[t][2.75cm][t]{0.38\textwidth}
+\centering
+\textbf{Andrés Felipe Prieto Alarcón}\\
+\textit{Dpto. de Ingeniería de Sistemas e Industrial}\\
+\textit{Universidad Nacional de Colombia}\\
+Bogotá D.C., Colombia\\
+afprietoa@unal.edu.co
+\end{minipage}
+&
+\begin{minipage}[t][2.75cm][t]{0.38\textwidth}
+\centering
+\textbf{Edwin Alberto Chaves Cárdenas}\\
+\textit{Dpto. de Ingeniería de Sistemas e Industrial}\\
+\textit{Universidad Nacional de Colombia}\\
+Bogotá D.C., Colombia\\
+echaves@unal.edu.co
+\end{minipage}
+\\[1.5em]
+\begin{minipage}[t][2.75cm][t]{0.38\textwidth}
+\centering
+\textbf{Sergio Nicolás Correa Escobar}\\
+\textit{Dpto. de Ingeniería de Sistemas e Industrial}\\
+\textit{Universidad Nacional de Colombia}\\
+Bogotá D.C., Colombia\\
+secorreae@unal.edu.co
+\end{minipage}
+&
+\begin{minipage}[t][2.75cm][t]{0.38\textwidth}
+\centering
+\textbf{Andrés Camilo Orduz Lunar}\\
+\textit{Dpto. de Ingeniería de Sistemas e Industrial}\\
+\textit{Universidad Nacional de Colombia}\\
+Bogotá D.C., Colombia\\
+aorduz@unal.edu.co
+\end{minipage}
+\end{tabular}%
+}
+
+\maketitle
+
+\begin{abstract}
+Mantener hábitos saludables de forma constante es difícil, en parte porque muchas aplicaciones de bienestar imponen planes rígidos que ignoran el contexto cambiante del usuario. Este artículo presenta \emph{Mova}, una aplicación Android nativa (Kotlin, Jetpack Compose) que integra nutrición, entrenamiento, seguimiento de actividad con GPS y un coach conversacional basado en un modelo de lenguaje. Describimos tres decisiones de ingeniería que sustentan el sistema: (i) una arquitectura de tres capas cuya regla de dependencia (el dominio es Kotlin puro) se verifica automáticamente en las pruebas; (ii) una estrategia \emph{offline-first} en la que Room es la fuente de verdad y Cloud Firestore una réplica con resolución \emph{last-write-wins}, \emph{tombstones} y reintentos con WorkManager; y (iii) un coach (\emph{Uplift}) que consume Gemini mediante Firebase AI Logic con respuestas en \emph{streaming}, \emph{function calling} y un contexto del día construido a partir de los datos locales del usuario. Reportamos los resultados del proyecto: 380 archivos implementados ($\approx$18.9 kLOC) distribuidos según la separación de capas, 174 pruebas unitarias y 13 instrumentadas que cubren desde la regla de arquitectura hasta el flujo completo del coach, y un proceso de desarrollo en paralelo apoyado en especificaciones por módulo. Como trabajo futuro se plantea el motor de plan adaptativo, propuesto como elemento diferenciador, junto con otras extensiones. El artículo busca servir como caso de estudio de una aplicación móvil con IA generativa construida en un contexto académico.
+\end{abstract}
+
+\renewcommand{\IEEEkeywordsname}{Palabras clave}
+\begin{IEEEkeywords}
+Aplicaciones móviles, Android, arquitectura limpia, offline-first, modelos de lenguaje, salud digital, Jetpack Compose
+\end{IEEEkeywords}
+
+%--------------------------------------------------------------------
+\section{Introducción}
+Las aplicaciones de ejercicio, alimentación y seguimiento de indicadores de salud son abundantes, pero muchas funcionan con planes estáticos: no consideran que el tiempo disponible, la energía o lo ya realizado en el día cambian constantemente. Un día en que el plan no se cumple tiende entonces a vivirse como un fracaso, lo que favorece el abandono. \emph{Mova} nace del propósito contrario: ofrecer una experiencia flexible e integral donde el usuario fije objetivos, registre actividades y hábitos, y vea su progreso, de modo que las recomendaciones se adapten a su situación real.
+
+Mova se desarrolló como proyecto del curso \emph{Desarrollo de Aplicaciones para Dispositivos Móviles} (Universidad Nacional de Colombia, 2026-II). Aunque el plan funcional completo es amplio, este artículo se centra en lo construido y en sus decisiones técnicas, y presenta lo planificado como trabajo futuro (Sección~\ref{sec:futuro}). Las contribuciones son:
+
+\begin{enumerate}
+  \item Una descripción de la arquitectura de Mova: capas \texttt{presentation}/\texttt{domain}/\texttt{data}, inyección de dependencias manual por módulo y una regla de dependencia verificada por una prueba automatizada.
+  \item Un diseño \emph{offline-first} para el registro de comidas, con sincronización bidireccional con Firestore, borrado lógico y reintentos diferidos.
+  \item El diseño del coach de IA \emph{Uplift}: \emph{streaming}, invocación de herramientas, contexto del día y política de errores y de seguridad.
+  \item Una evaluación estructural del proyecto (tamaño por capa, pruebas y proceso), acompañada de un análisis de las decisiones técnicas, sus compromisos y sus limitaciones.
+\end{enumerate}
+
+%--------------------------------------------------------------------
+\section{Contexto y trabajo relacionado}
+La propuesta del proyecto toma como referencia tres aplicaciones: MyFitnessPal \cite{myfitnesspal}, orientada al registro de alimentación, calorías y nutrientes; Fitbod \cite{fitbod}, centrada en generar entrenamientos personalizados a partir del historial, el equipamiento y la recuperación; y Google Fit \cite{googlefit}, orientada al registro y visualización de actividad. Mova se posiciona en la intersección: nutrición, entrenamiento y actividad en una sola experiencia, con un asistente conversacional que conoce el día del usuario. Este posicionamiento se deriva de la propuesta del proyecto.
+
+En lo técnico, el artículo se apoya en prácticas establecidas: la guía de arquitectura de Android \cite{androidarch}, el principio de dependencias hacia el dominio de la arquitectura limpia \cite{martin2017}, el enfoque \emph{offline-first} \cite{androidoffline}, Room \cite{room}, Jetpack Compose \cite{compose}, Health Connect \cite{healthconnect}, Cloud Firestore \cite{firestore} y Firebase AI Logic \cite{ailogic} para acceder a modelos Gemini \cite{gemini2023}. Para las estimaciones fisiológicas se usan la ecuación de Mifflin--St~Jeor \cite{mifflin1990} y los equivalentes metabólicos (MET) del Compendio de Actividades Físicas \cite{ainsworth2011}.
+
+%--------------------------------------------------------------------
+\section{Metodología}
+El desarrollo se organizó mediante una división del sistema en módulos funcionales, cada uno asociado a un conjunto de responsabilidades y contratos de interacción con los demás módulos. Esta descomposición permitió distribuir el trabajo entre los integrantes del equipo y desarrollar funcionalidades en paralelo, manteniendo interfaces compartidas para reducir dependencias directas entre implementaciones.
+
+Para coordinar la integración, se elaboraron especificaciones por módulo que describían reglas de negocio, interfaces de repositorio, responsabilidades y criterios de terminado. Los integrantes implementaron sus módulos sobre dichos contratos y posteriormente integraron sus cambios mediante ramas de funcionalidad. La estrategia buscó que el trabajo paralelo no dependiera de conocer los detalles internos de los otros módulos, sino de respetar los contratos acordados.
+
+Las pruebas se incorporaron como parte del desarrollo de cada funcionalidad y de la integración. Se utilizaron pruebas unitarias con repositorios falsos (\emph{fakes}) para verificar casos de uso, ViewModels y lógica de dominio sin depender de servicios externos; pruebas instrumentadas para ejercitar persistencia, DAOs, migraciones y flujos que requieren el entorno Android; y una prueba automatizada de arquitectura para comprobar las reglas de dependencia entre capas. Por tanto, la evaluación del proyecto combina el análisis del código y del historial de desarrollo con los resultados de las pruebas disponibles. No se realizó un experimento controlado con usuarios.
+
+%--------------------------------------------------------------------
+\section{Visión general del sistema}
+\label{sec:vision}
+Mova es una aplicación Android (\texttt{minSdk}~24, \texttt{targetSdk}~37) escrita en Kotlin con interfaz declarativa en Jetpack Compose y navegación por grafos por módulo. El flujo del usuario es: \emph{splash} $\rightarrow$ autenticación (correo/contraseña o Google, con Firebase Authentication) $\rightarrow$ \emph{onboarding} por pasos (edad, género, peso, estatura, objetivo, nivel, dieta y avatar, entre otros) $\rightarrow$ \emph{home} con tarjetas de calorías, dieta, entrenamiento, actividades y coach. El resultado del \emph{onboarding} se guarda en Firestore; si la marca local de \emph{onboarding} falta (otro teléfono, datos borrados), el sistema consulta al servidor y, si no hay red, deja entrar al usuario existente en lugar de obligarlo a repetir el proceso.
+
+La Tabla~\ref{tab:modulos} resume los módulos y su estado real en el código. Distinguimos \emph{implementado} (hay lógica y pantallas) de \emph{trabajo futuro} (módulos planificados cuya estructura base ya está creada en el código y se desarrollan en la Sección~\ref{sec:futuro}).
+
+\begin{table}[t]
+\caption{Módulos de Mova y estado de implementación}
+\label{tab:modulos}
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{1.9cm}@{}}
+\toprule
+\textbf{Módulo} & \textbf{Capacidades} & \textbf{Estado}\\
+\midrule
+Autenticación y \emph{onboarding} & Correo, Google, recuperación de contraseña, evaluación inicial & Implementado\\
+Nutrición & Catálogo de 40 comidas, registro, meta calórica y de macros, sugerencias, estadísticas & Implementado\\
+Búsqueda & Búsqueda local con puntaje de coincidencia, sugerencias, recientes & Implementado\\
+Entrenamiento y actividad & Rutinas, sesiones, seguimiento GPS, resumen, gimnasios y rutas a pie & Implementado\\
+Coach de IA (Uplift) & Chat en \emph{streaming}, voz, herramienta de gimnasios, historial & Implementado\\
+Perfil y ajustes & Datos personales, notificaciones, niveles \emph{freemium} & Implementado\\
+Plan adaptativo y puntaje & Plan diario según condiciones; puntaje de progreso & Trabajo futuro\\
+Sueño e hidratación & Registro y recordatorios & Trabajo futuro\\
+Escaneo de comidas (IA) & Estimación de macros por imagen & Trabajo futuro\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%--------------------------------------------------------------------
+\section{Arquitectura}
+\label{sec:arq}
+\subsection{Capas y regla de dependencia}
+El código se organiza en tres capas (Fig.~\ref{fig:arq}). \texttt{domain} contiene modelos, interfaces de repositorio y casos de uso en Kotlin puro; \texttt{data} implementa esas interfaces con Room, Firestore, Firebase AI Logic, OSRM y Health Connect; \texttt{presentation} contiene pantallas Compose, ViewModels y navegación. Las dependencias apuntan hacia el dominio: la UI y los datos conocen al dominio, nunca al revés. Cada pantalla se acompaña de un \texttt{UiState} inmutable y un conjunto de eventos (\texttt{sealed interface}) que su ViewModel procesa, siguiendo un flujo de datos unidireccional.
+
+\begin{figure}[t]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[font=\sffamily\footnotesize, >=Stealth,
+  band/.style={draw, rounded corners=3pt, minimum width=7.4cm, minimum height=1.5cm},
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=8mm, fill=white, inner sep=3pt},
+  tag/.style={font=\sffamily\scriptsize\bfseries, anchor=north west}]
+  \node[band, fill=pc!50] (P) at (0,0) {};
+  \node[band, fill=dc!60] (D) at (0,-2.4) {};
+  \node[band, fill=lc!60] (Da) at (0,-4.8) {};
+  \node[tag] at (P.north west) {presentation};
+  \node[tag] at (D.north west) {domain (Kotlin puro)};
+  \node[tag] at (Da.north west) {data};
+  \node[box, minimum width=3.2cm] at (-1.85,-0.15) {Pantallas Compose\\+ NavGraphs};
+  \node[box, minimum width=3.2cm] at (1.85,-0.15) {ViewModels\\(\texttt{UiState}/\texttt{Event})};
+  \node[box, minimum width=3.2cm] at (-1.85,-2.55) {Casos de uso};
+  \node[box, minimum width=3.2cm] at (1.85,-2.55) {Modelos + interfaces\\de repositorio};
+  \node[box, minimum width=1.65cm] at (-2.75,-4.95) {Room\\(3 bases)};
+  \node[box, minimum width=1.65cm] at (-0.9,-4.95) {Firestore\\+ Auth};
+  \node[box, minimum width=1.65cm] at (0.95,-4.95) {Firebase\\AI Logic};
+  \node[box, minimum width=1.65cm] at (2.8,-4.95) {OSRM, GPS,\\Health Conn.};
+  \draw[->, thick] (0,-0.75) -- node[right, font=\sffamily\scriptsize]{usa} (0,-1.65);
+  \draw[->, thick] (0,-4.05) -- node[right, font=\sffamily\scriptsize]{implementa} (0,-3.15);
+  \node[box, fill=ec, minimum width=1.9cm, minimum height=6.3cm, align=center] (di) at (5.6,-2.4)
+    {DI manual\\\texttt{core/di}\\[3pt]\emph{Containers}\\[6pt]ensamblan\\implementaciones\\concretas};
+  \draw[->, dashed] (di.west |- P.east) -- (P.east);
+  \draw[->, dashed] (di.west |- Da.east) -- (Da.east);
+\end{tikzpicture}}
+\caption{Capas de Mova. Las dependencias apuntan al dominio; los \emph{Containers} ensamblan las implementaciones concretas.}
+\label{fig:arq}
+\end{figure}
+
+Esta regla no es solo una convención: la prueba \texttt{ArchitectureTest} recorre el código fuente, lee los \emph{imports} y falla si \texttt{domain} importa \texttt{android.*}, \texttt{androidx.*}, \texttt{com.google.*} o las capas \texttt{data}, \texttt{presentation} o \texttt{core.di}. Una segunda regla exige que la presentación de entrenamiento, actividad, lugares y coach no importe \texttt{data}. La prueba admite una lista explícita de deuda conocida (hoy, una interfaz de perfil que aún importa \texttt{android.net.Uri}), lo que hace visible la deuda en lugar de ocultarla. El costo es mínimo (sin dependencias adicionales) y la verificación corre con cada ejecución de las pruebas unitarias.
+
+Desde una perspectiva crítica, esta verificación convierte una decisión arquitectónica en una propiedad comprobable y reduce el riesgo de que nuevas funcionalidades introduzcan dependencias de plataforma en el dominio. Sin embargo, la prueba inspecciona los \emph{imports} del código fuente y no demuestra por sí sola que todas las dependencias en tiempo de ejecución respeten la arquitectura. Además, la excepción explícita para \texttt{android.net.Uri} evidencia que la separación no es absoluta: constituye una deuda técnica identificada que debería resolverse trasladando esa representación a un tipo propio del dominio o a una conversión en los límites de las capas.
+
+\subsection{Inyección de dependencias manual}
+El proyecto no usa Hilt. Cada módulo expone un \emph{container} (\texttt{CoachContainer}, \texttt{FitnessContainer}, \texttt{NutritionContainer}, \texttt{SearchContainer}) con propiedades \texttt{lazy} que ensamblan repositorios y casos de uso. Se inicializan en \texttt{MovaApp.onCreate}, y \texttt{NutritionContainer} es un \emph{singleton} con doble verificación que además arranca el coordinador de sincronización. Esta elección reduce el costo de configuración y facilita el trabajo paralelo de varias personas: cada integrante es dueño de su \emph{container}. A cambio se pierde la validación del grafo en tiempo de compilación y el ciclo de vida de alcance que ofrece Hilt; los contenedores globales dificultan además las pruebas de integración, que se resuelven sustituyendo repositorios por dobles (\emph{fakes}). Un indicador \texttt{useFakeCoach} permite, por ejemplo, ejecutar el coach sin red para demostraciones.
+
+La inyección manual resultó suficiente para el tamaño y las necesidades del proyecto, pues hizo explícito dónde se construye cada dependencia y evitó incorporar configuración adicional durante el desarrollo. No obstante, esta simplicidad tiene un costo de mantenimiento: a medida que aumentan los módulos, los contenedores pueden acumular responsabilidades, los ciclos de vida quedan menos formalizados y los errores de configuración pueden aparecer durante la ejecución. Por ello, la decisión debe entenderse como un compromiso adecuado al alcance académico actual, no como evidencia de que la inyección manual sea superior a un framework en proyectos de mayor escala.
+
+\subsection{Persistencia local}
+Hay tres bases Room independientes, una por área de propiedad: \texttt{mova.db} (catálogo de comidas y registros), \texttt{fitness.db} (rutinas, ejercicios, sesiones, actividades y gimnasios) y \texttt{coach.db} (chats y mensajes). Separarlas evita acoplar módulos y migraciones; el costo es que no hay transacciones entre ellas. El catálogo de comidas se siembra desde un JSON de \emph{assets} en el \texttt{onCreate} de la base, y el de rutinas desde datos incluidos en el código, de modo que la aplicación funciona sin red desde el primer arranque. La base del coach incluye una migración 1$\rightarrow$2 que añade el propietario del chat (\texttt{userId}); los chats anteriores quedan huérfanos y la primera cuenta que abre el historial los reclama.
+
+La separación de las bases permite que cada módulo gestione su esquema y sus migraciones con mayor autonomía, y reduce el acoplamiento entre funcionalidades que evolucionan a ritmos distintos. El costo es la ausencia de transacciones atómicas entre áreas: una operación que involucre, por ejemplo, datos de nutrición y entrenamiento no puede garantizar consistencia mediante una única transacción Room. En consecuencia, esta organización favorece la independencia modular, pero exige coordinar desde la capa de dominio los procesos que dependan de información de más de una base.
+
+%--------------------------------------------------------------------
+\section{Sincronización \emph{offline-first} del registro de comidas}
+\label{sec:sync}
+El registro de comidas es el dato más valioso del usuario y debe funcionar en el gimnasio, en el transporte o sin datos móviles. Las pantallas leen únicamente de Room; Firestore (\texttt{users/\{uid\}/meal\_logs/\{id\}}) es la réplica. Cada registro tiene un estado de sincronización (\texttt{PENDING} o \texttt{SYNCED}) y una marca \texttt{updatedAt}.
+
+\textbf{Escritura.} \texttt{log()} persiste el registro como \texttt{PENDING} y responde de inmediato; en segundo plano intenta subirlo con un \emph{timeout} de 5~s. Si falla o expira, encola un trabajo único de WorkManager \cite{workmanager} con restricción de red conectada, que reintenta con \emph{backoff} (Fig.~\ref{fig:sync}).
+
+\textbf{Borrado.} Para un usuario con sesión, el borrado crea un \emph{tombstone} (\texttt{deleted=true}, nuevo \texttt{updatedAt}, \texttt{PENDING}) que se propaga y luego se elimina físicamente; sin sesión, el borrado es directo. Así se evita que un registro eliminado ``resucite'' al llegar una copia remota antigua.
+
+\textbf{Lectura remota y conflictos.} Un \emph{listener} de Firestore entrega cambios que se aplican con \emph{last-write-wins} por \texttt{updatedAt}: un cambio remoto sobreescribe el local solo si es más reciente. Una eliminación remota solo borra copias ya \texttt{SYNCED}, de modo que no se pierde una edición local pendiente.
+
+\textbf{Ciclo de sesión.} Un \texttt{MealSyncCoordinator} observa los identificadores de usuario. Al iniciar sesión descarga los datos si el teléfono no tiene registros de ese usuario, sube pendientes y abre el \emph{listener}; al cerrar sesión intenta subir pendientes y elimina de Room los registros ya sincronizados del usuario saliente, para no mezclar cuentas en un mismo dispositivo. Cada paso se envuelve en un manejador que deja pasar la cancelación de corrutinas pero absorbe fallos transitorios, de modo que un error de red no detiene el bucle.
+
+\begin{figure}[t]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[font=\sffamily\footnotesize, >=Stealth, node distance=18mm,
+  st/.style={draw, rounded corners=6pt, minimum width=18mm, minimum height=8mm, align=center}]
+  \node[st, fill=pc] (loc) {Escritura\\local};
+  \node[st, fill=lc, right=of loc] (pend) {\texttt{PENDING}\\(en Room)};
+  \node[st, fill=dc, right=of pend] (syn) {\texttt{SYNCED}};
+  \node[st, fill=ec, below=9mm of pend] (wm) {WorkManager\\(red + \emph{backoff})};
+  \node[st, fill=ec, above=9mm of syn] (rem) {Cambio remoto\\(\emph{listener})};
+  \draw[->] (loc) -- (pend);
+  \draw[->] (pend) -- node[above, font=\sffamily\scriptsize]{\textit{push} OK} (syn);
+  \draw[->] (pend) -- node[left, font=\sffamily\scriptsize]{fallo/\textit{timeout}} (wm);
+  \draw[->] (wm) -| node[pos=.25, below, font=\sffamily\scriptsize]{reintento OK} (syn);
+  \draw[->] (rem) -- node[right, font=\sffamily\scriptsize, align=left]{LWW si\\más nuevo} (syn);
+\end{tikzpicture}}
+\caption{Ciclo de vida de un registro de comida: Room es la fuente de verdad y Firestore la réplica.}
+\label{fig:sync}
+\end{figure}
+
+\textbf{Seguridad de datos.} Las reglas de Firestore restringen lectura y escritura de \texttt{users/\{uid\}}, \texttt{assessment} y \texttt{meal\_logs} al usuario autenticado dueño del documento. Las claves (Maps, \texttt{google-services.json}) se mantienen fuera del repositorio.
+
+\textbf{Decisión de diseño: búsqueda local.} La búsqueda no usa Firestore: este no ofrece búsqueda de texto (solo igualdad, rangos y prefijo sobre un campo), no ignora tildes sin campos adicionales ni calcula una puntuación, y las alternativas oficiales requieren un plan de pago. Como los catálogos son estáticos y están en el teléfono, buscar en Room es instantáneo, funciona sin conexión y no consume lecturas facturables.
+
+La estrategia prioriza la disponibilidad y la respuesta inmediata: la escritura local no depende de la conectividad y los reintentos desacoplan la experiencia del usuario de los fallos transitorios de red. Sin embargo, \emph{last-write-wins} simplifica la resolución de conflictos y puede descartar una modificación válida cuando dos dispositivos editan el mismo registro con marcas de tiempo cercanas o relojes desincronizados. Además, el borrado lógico requiere que los \emph{tombstones} se propaguen correctamente antes de su eliminación física. La solución es apropiada para registros individuales de comidas, pero no equivale a una estrategia general de resolución de conflictos para datos colaborativos o con ediciones concurrentes complejas. Como evolución, sería conveniente incorporar marcas de tiempo del servidor o versionado, tal como se plantea en la Sección~\ref{sec:futuro}.
+
+%--------------------------------------------------------------------
+\section{Coach de IA: Uplift}
+\label{sec:coach}
+Uplift es un asistente conversacional de fitness y nutrición que responde con \emph{streaming} y conoce el día del usuario. Su diseño busca respuestas útiles sin comprometer la privacidad ni la seguridad.
+
+\subsection{Flujo de un mensaje}
+\texttt{SendMessageUseCase} orquesta el flujo (Fig.~\ref{fig:coach}): (1) guarda el mensaje del usuario en Room; (2) recupera hasta 20 mensajes previos válidos como historial; (3) construye el contexto del día; (4) consume un flujo \texttt{Flow\textless CoachEvent\textgreater} del repositorio del coach; (5) guarda \emph{una sola} respuesta del asistente al terminar el \emph{stream}, o marca el mensaje como \texttt{FAILED} para permitir reintento. Los fragmentos intermedios viven solo en el estado de la UI; si el usuario sale de la pantalla a mitad de respuesta, la respuesta parcial se descarta y no se guarda. El título del chat es el primer mensaje truncado a 40 caracteres.
+
+\begin{figure}[t]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[font=\sffamily\scriptsize, >=Stealth,
+  life/.style={draw, fill=lc, rounded corners=2pt, minimum width=19mm, minimum height=6mm, align=center},
+  msg/.style={->, thick}]
+  \node[life] (ui) at (0,0) {ChatViewModel};
+  \node[life, fill=dc] (uc) at (3.0,0) {SendMessage\\UseCase};
+  \node[life, fill=pc] (rp) at (6.0,0) {Firebase\\CoachRepo};
+  \node[life, fill=ec] (g) at (9.0,0) {Gemini\\(AI Logic)};
+  \foreach \n in {ui,uc,rp,g} {\draw[dashed, gray] (\n.south) -- ++(0,-5.0);}
+  \draw[msg] (0,-0.9) -- node[above]{enviar(texto)} (3.0,-0.9);
+  \draw[msg] (3.0,-1.5) -- node[above, pos=.5]{contexto + historial} (6.0,-1.5);
+  \draw[msg] (6.0,-2.1) -- node[above]{\texttt{sendMessageStream}} (9.0,-2.1);
+  \draw[msg] (9.0,-2.7) -- node[above]{texto / \texttt{FunctionCall}} (6.0,-2.7);
+  \draw[msg] (6.0,-3.2) -- node[above]{\texttt{TextDelta}, \texttt{GymSuggestion}} (3.0,-3.2);
+  \draw[msg] (3.0,-3.7) -- node[above]{\texttt{streamingText}} (0,-3.7);
+  \draw[msg] (3.0,-4.4) -- node[above, align=center]{\texttt{Done}: guardar 1 respuesta\\en Room} (0.0,-4.4);
+\end{tikzpicture}}
+\caption{Secuencia simplificada de un mensaje al coach.}
+\label{fig:coach}
+\end{figure}
+
+\subsection{Contexto del día}
+Antes de cada mensaje, \texttt{BuildCoachContextUseCase} toma una instantánea (\texttt{first()}) de tres fuentes locales y la antepone al mensaje del usuario como un bloque de texto: el perfil (edad, peso, estatura, objetivo, nivel y dieta), la ingesta del día (kcal y macronutrientes) y la actividad de hoy y de los últimos siete días. Cada línea aparece solo si hay datos y, si un repositorio falla, su línea se omite y el chat continúa. Un ejemplo del bloque (valores ilustrativos):
+
+\begin{lstlisting}
+[Contexto del usuario]
+Perfil: 28 años, 72 kg, 175 cm, objetivo: perder peso, nivel: intermedio, dieta: vegetariana
+Hoy (2026-12-06): 1450 kcal consumidas · P 80 g · C 160 g · G 45 g · 3 comidas
+Actividad hoy: Running 30 min, 4.2 km, 310 kcal
+Últimos 7 días: 4 actividades, 3 h 10 min en total
+\end{lstlisting}
+
+Este enfoque (inyectar contexto como texto en cada turno) es simple, auditable y no requiere \emph{fine-tuning}, pero tiene costos: aumenta los tokens por mensaje y envía datos de salud al proveedor del modelo, por lo que un despliegue público incorporaría un aviso de privacidad y consentimiento explícito, contemplado como trabajo futuro (Sección~\ref{sec:futuro}).
+
+\subsection{Invocación de herramientas}
+El modelo se configura con una instrucción de sistema (respuestas breves y accionables, en el idioma del usuario, sin diagnósticos médicos ni dosis de medicamentos, y con remisión a un profesional ante síntomas o lesiones) y una herramienta declarada, \texttt{buscar\_gimnasios\_cercanos}. Cuando el modelo emite la llamada, el repositorio consulta los gimnasios locales, emite un evento \texttt{GymSuggestion} que la UI muestra como tarjeta (que abre la ruta a pie) y devuelve el resultado al modelo para que continúe su respuesta. Un detalle práctico: la API rechaza declaraciones de tipo \texttt{OBJECT} con \texttt{properties} vacío, por lo que la herramienta lleva un parámetro opcional \texttt{limite}; además, la respuesta de la herramienta se envía con rol \texttt{user}, porque la API solo admite los roles \texttt{user} y \texttt{model}.
+
+\begin{lstlisting}
+val findGyms = FunctionDeclaration(
+  name = "buscar_gimnasios_cercanos",
+  description = "Devuelve los gimnasios cercanos ...",
+  parameters = mapOf("limite" to
+      Schema.integer("Cuántos devolver, de 1 a 5")),
+  optionalParameters = listOf("limite"))
+\end{lstlisting}
+
+\subsection{Errores, seguridad y operación}
+Los fallos se normalizan en cuatro tipos (\texttt{NETWORK}, \texttt{BLOCKED}, \texttt{QUOTA}, \texttt{UNKNOWN}) para que la UI decida el mensaje y el reintento. Una respuesta vacía sin gimnasios también se trata como fallo. Para operar con Firebase AI Logic es obligatorio App Check: la app usa el proveedor de depuración en \emph{debug} y Play Integrity en \emph{release}, con tokens de uso limitado, y no almacena claves de API en el cliente. La entrada por voz usa \texttt{SpeechRecognizer} en \texttt{es-CO} (fijado explícitamente porque con el teléfono en inglés la transcripción empeoraba), solicita \texttt{RECORD\_AUDIO} en tiempo de ejecución y deja el texto reconocido en el campo para que el usuario lo revise antes de enviar. Las conversaciones se guardan solo en el dispositivo y pertenecen a cada cuenta.
+
+El contexto local mejora la pertinencia potencial de las respuestas y evita que el usuario tenga que repetir información, mientras que el \emph{streaming} permite mostrar resultados progresivamente. Aun así, la incorporación de contexto no garantiza que el modelo interprete correctamente los datos ni que sus recomendaciones sean siempre apropiadas. La instrucción de sistema y la normalización de errores son medidas de contención, no una validación clínica ni una garantía de seguridad. Además, aunque el historial se conserva localmente, los datos incluidos en el contexto se transmiten al proveedor del modelo en cada interacción; por ello, la minimización de información y el consentimiento son requisitos relevantes para una publicación, no aspectos resueltos únicamente por almacenar las conversaciones en el dispositivo.
+
+%--------------------------------------------------------------------
+\section{Motores de dominio}
+\label{sec:dominio}
+Varios algoritmos viven en el dominio como funciones puras, lo que los hace fáciles de probar.
+
+\textbf{Meta calórica.} Se estima el metabolismo basal con Mifflin--St~Jeor \cite{mifflin1990}, $\mathrm{BMR}=10w+6.25h-5a+s$ (con $s=+5$ para hombres, $-161$ para mujeres y $-78$ si no se indica), se multiplica por un factor de nivel (1.2 a 1.9) y por un factor de objetivo (0.85 para perder peso, 1.10 para ganar músculo), se suman las kcal quemadas y se redondea a la decena, con un mínimo de 1200~kcal. La proteína se fija en 1.6~g/kg (2.0 para ganar músculo), la grasa en 25\,\% de las kcal y los carbohidratos son el resto. Ejemplo: hombre de 28 años, 72~kg, 175~cm, nivel intermedio, objetivo perder peso: $\mathrm{BMR}=1678.75$; $1678.75\times1.55\times0.85\approx2212$, que se redondea a \textbf{2210~kcal}, con 115~g de proteína, 61~g de grasa y 299~g de carbohidratos.
+
+\textbf{Sugerencia de comidas.} Se descartan las comidas incompatibles con la dieta y se ordena por proteína si falta más del 30\,\% de la meta; en otro caso, por cercanía a las kcal restantes.
+
+\textbf{Búsqueda con puntaje.} Tras normalizar (minúsculas, sin tildes ni puntuación), cada elemento recibe un puntaje de 100 (nombre exacto), 85 (nombre empieza por la consulta), 70 (una palabra empieza por la consulta), 55 (el nombre la contiene) o 40 (solo categoría o etiquetas). En consultas de varias palabras, si la consulta completa no coincide, se evalúa cada palabra y se promedia. Por ejemplo, ``toast avocado'' encuentra ``Avocado Toast'' con $(70+85)/2\to78$. La consulta se lanza tras 300~ms sin teclear (\emph{debounce}), requiere al menos dos caracteres y devuelve como máximo 30 resultados.
+
+\textbf{Seguimiento de actividad.} \texttt{TrackingSession} es lógica pura sin dependencias de Android: acumula distancia con la fórmula de Haversine y descarta lecturas con precisión peor a 25~m, desplazamientos menores a 2~m o velocidades implícitas superiores a 15~m/s (filtro de saltos de GPS). Un servicio en primer plano de tipo \emph{location} mantiene el seguimiento con la pantalla apagada y alimenta la sesión. Las calorías se estiman como $\mathrm{kcal}=\mathrm{MET}\times w\times t_h$ con MET del Compendio \cite{ainsworth2011} (p.~ej., correr a 9.8 MET: 30~min con 72~kg $\approx$ 353~kcal). Las rutas a gimnasios se calculan a pie con OSRM \cite{luxen2011,osrm}, y las constantes vitales se leen de Health Connect \cite{healthconnect} cuando hay permisos, con un simulador como alternativa en emuladores.
+
+%--------------------------------------------------------------------
+\section{Resultados y evaluación}
+\label{sec:eval}
+La evaluación se basa en el análisis del repositorio: el tamaño y la distribución del código por capa, el conjunto de pruebas automatizadas y el historial de desarrollo. Las cifras de código se obtuvieron contando líneas no vacías ni de comentario sobre los archivos fuente.
+
+\begin{table}[t]
+\caption{Tamaño del código por capa (archivos implementados)}
+\label{tab:loc}
+\centering
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Capa} & \textbf{Archivos} & \textbf{LOC}\\
+\midrule
+\texttt{domain} & 82 & 1\,340\\
+\texttt{data} & 75 & 2\,240\\
+\texttt{core} (DI, salud, trabajos) & 15 & 433\\
+\texttt{presentation} (pantallas) & 73 & 9\,306\\
+\texttt{presentation} (ViewModels) & 91 & 2\,299\\
+\texttt{presentation} (comp., nav., tema, gráficos) & 39 & 3\,203\\
+Otros & 5 & 125\\
+\midrule
+\textbf{Total} & \textbf{380} & \textbf{18\,946}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La Tabla~\ref{tab:loc} muestra que la presentación concentra cerca de las tres cuartas partes del código, algo habitual en Compose, mientras que el dominio es compacto (7\,\% de las líneas) y sin dependencias de plataforma. Esta distribución refleja el diseño buscado: la lógica de negocio queda concentrada en un núcleo pequeño, portable y fácil de probar, y la complejidad de interfaz se mantiene aislada en la presentación. Los 380 archivos implementados cubren los seis módulos funcionales de la Tabla~\ref{tab:modulos}; los 120 archivos restantes de los 500 de \texttt{main} forman la estructura base de los módulos de trabajo futuro, de modo que su incorporación no requerirá reorganizar el proyecto.
+
+\textbf{Pruebas.} El proyecto cuenta con 174 casos \texttt{@Test} unitarios en 42 archivos (ViewModels, casos de uso, mappers, repositorios con \emph{fakes}, sincronización, análisis de rutas OSRM, sesión de tracking y la prueba de arquitectura) y 13 casos instrumentados en 9 archivos (flujos de autenticación y \emph{onboarding}, DAOs, migraciones y siembra de la base). Las pruebas alcanzan todas las capas y respaldan directamente las decisiones del artículo: la prueba de arquitectura protege la regla de dependencia en cada ejecución, las pruebas instrumentadas ejercitan la persistencia y sus migraciones sobre Room, y los dobles de prueba (\emph{fakes} de repositorios, un coach con guion y una regla de despachador de corrutinas) permiten probar el flujo completo del coach sin red ni consumo de la API, con pruebas rápidas y reproducibles. Las cifras provienen del conteo de anotaciones \texttt{@Test} del repositorio.
+
+\textbf{Proceso.} El historial de Git registra 142 commits entre el 15 de septiembre y el 9 de diciembre de 2026 (en promedio, cerca de doce por semana), con ramas por funcionalidad (autenticación y \emph{onboarding}, nutrición y búsqueda, entrenamiento y seguimiento, coach de IA, perfil y ajustes). Los documentos de especificación por módulo (nutrición, búsqueda y coach) incluyen reglas de negocio, contratos congelados entre módulos y criterios de terminado, lo que permitió el trabajo en paralelo con contratos de repositorio estables. El resultado es un proyecto que integra el trabajo de varias personas sobre una base común y con interfaces entre módulos bien definidas.
+
+En conjunto, los resultados permiten evaluar la estructura y la verificabilidad de la implementación, pero no demostrar todavía su impacto sobre la adherencia a hábitos saludables ni la calidad percibida por usuarios. El número de archivos, las líneas de código y las pruebas describen el esfuerzo y ciertos aspectos de calidad interna; no sustituyen mediciones de usabilidad, rendimiento en dispositivos diversos o efectividad de las recomendaciones. Estas dimensiones requieren una evaluación empírica posterior.
+
+%--------------------------------------------------------------------
+\section{Limitaciones}
+La evaluación presentada es principalmente estructural y funcional: no se realizaron pruebas de rendimiento a gran escala, estudios controlados de usabilidad ni evaluaciones cuantitativas de la calidad de las respuestas generadas por el coach. Asimismo, la estrategia de sincronización depende de marcas de tiempo generadas por los dispositivos, lo que puede producir inconsistencias ante desviaciones de reloj. Finalmente, el contexto del usuario se transmite al modelo como texto en cada interacción, sin un mecanismo especializado de minimización o selección semántica de información. Por tanto, los resultados permiten describir y verificar aspectos de la implementación, pero no concluir que Mova mejore la adherencia, la condición física o los hábitos de sus usuarios.
+
+%--------------------------------------------------------------------
+\section{Trabajo futuro}
+\label{sec:futuro}
+Mova cubre de extremo a extremo los módulos de autenticación, nutrición, búsqueda, entrenamiento y actividad, coach y perfil. El resto de la visión de la propuesta se plantea como trabajo futuro, por dos razones principales. Por un lado, el alcance del curso, que priorizó consolidar una base arquitectónica sólida (capas, sincronización y coach) antes de ampliar funcionalidades. Por otro, el uso de herramientas y servicios gratuitos: publicar la aplicación en Google Play implica un costo de registro, y varios servicios que enriquecerían el producto (búsqueda de texto sobre Firestore, un servicio de lugares en vivo, un servidor de rutas propio) requieren planes de pago. La base construida está pensada para recibir estas extensiones, que se agrupan así:
+
+\textbf{Plan adaptativo y puntaje de progreso.} Es el elemento diferenciador de la propuesta: un plan que se adapta al tiempo, la energía, el equipamiento y el historial del usuario. Los casos de uso \texttt{GenerateDailyPlan}, \texttt{AdaptPlan} y \texttt{ComputeUpliftScore}, junto con sus entidades, repositorios y el flujo de \emph{check-in} diario, ya cuentan con su estructura base en el código. Hoy la adaptación se da de forma indirecta, a través del coach (que conoce la ingesta y la actividad del día) y de las sugerencias de comidas. El siguiente paso es implementar reglas explícitas y auditables (p.~ej., poco sueño $\rightarrow$ menor intensidad; calor $\rightarrow$ más agua; entrenamiento largo $\rightarrow$ más proteína), un puntaje que pondere fuerza, resistencia y adherencia, y medir si el plan adaptativo reduce el abandono frente a un plan fijo.
+
+\textbf{Nuevos módulos y modelo \emph{freemium}.} Sueño, hidratación y escaneo de comidas con IA (estimación de macros por imagen). Los niveles \texttt{BASIC}/\texttt{PREMIUM} ya están modelados; falta reemplazar la compuerta de funciones provisional por una real e integrar facturación y publicidad, lo que se articula con la publicación de la app.
+
+\textbf{Datos y servicios.} Reemplazar los gimnasios de muestra por un servicio de lugares en vivo, ampliar el catálogo de comidas (40 elementos) y el de rutinas (nueve), y usar un servidor de rutas propio en lugar del servidor público de OSRM.
+
+\textbf{Sincronización.} Extender la réplica en Firestore a chats y actividades para conservar el historial al cambiar de dispositivo, y complementar \emph{last-write-wins} con marcas de tiempo del servidor o versionado para reducir la dependencia de los relojes de cliente.
+
+\textbf{Coach: evaluación y privacidad.} Definir un protocolo de evaluación de calidad y seguridad con casos sobre consultas médicas, trastornos alimentarios y privacidad, y añadir consentimiento explícito y minimización de los datos enviados al modelo.
+
+\textbf{Ingeniería y validación.} Integración continua con compilación, pruebas y análisis estático en cada \emph{push}, activar la optimización de \emph{release} y realizar un estudio piloto con usuarios para validar usabilidad y utilidad percibida.
+
+%--------------------------------------------------------------------
+\section{Conclusiones}
+Mova muestra que un equipo pequeño puede construir una aplicación Android coherente que combina nutrición, entrenamiento y un coach con modelo de lenguaje, apoyándose en tres decisiones verificables: un dominio aislado cuya independencia se comprueba automáticamente, un diseño \emph{offline-first} con Room como fuente de verdad y reintentos diferidos, y un coach que fundamenta sus respuestas en el contexto real del usuario con \emph{streaming} y herramientas. Los resultados respaldan estas decisiones: 380 archivos implementados con una distribución por capas acorde al diseño, 187 pruebas automatizadas que alcanzan desde la regla de arquitectura hasta el flujo completo del coach, y un proceso de desarrollo en paralelo sostenido por contratos entre módulos. Al mismo tiempo, el análisis identifica compromisos: la inyección manual simplifica el ensamblaje a costa de menor soporte para ciclos de vida y validación del grafo; la separación de bases favorece la autonomía modular pero impide transacciones entre áreas; y la sincronización \emph{last-write-wins} privilegia la simplicidad frente a conflictos concurrentes complejos. El plan adaptativo que motivó el proyecto y las demás extensiones descritas como trabajo futuro son la continuación natural del trabajo y se apoyan sobre esta base.
+
+\section*{Agradecimientos}
+Los autores agradecen al profesor Jorge Eliécer Camargo Mendoza, del curso Desarrollo de Aplicaciones para Dispositivos Móviles, por su orientación.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
